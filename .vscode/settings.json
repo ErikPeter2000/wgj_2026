@@ -1,0 +1,5 @@
+{
+    "C_Cpp.default.compilerPath": "clang++",
+    "C_Cpp.default.cppStandard": "c++23",
+    "cmake.configureOnOpen": true
+}
