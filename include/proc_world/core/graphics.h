@@ -1,7 +1,13 @@
 #pragma once
 
+#ifndef GLAD_GL_H
+#include <glad/glad.h>
+
 #include <GLFW/glfw3.h>
+#endif
+
 #include <memory>
+#include <utility>
 
 #include "proc_world/core/utils/result.h"
 

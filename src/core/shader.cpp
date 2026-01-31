@@ -1,0 +1,80 @@
+#include <glad/glad.h>
+
+#include "proc_world/core/shader.h"
+
+using namespace proc_world;
+using namespace proc_world::graphics;
+
+#define CHECK_SHADER_INITIALIZED()                                   \
+  if (programId == 0) {                                              \
+    return utils::Result<void>("Shader program is not initialized"); \
+  }
+
+#define CHECK_UNIFORM_LOCATION(loc, name, shaderName)                             \
+  if (loc == -1) {                                                                \
+    return utils::Result<void>(std::format("Uniform '{}' not found in shader {}", \
+                                           name,                                  \
+                                           shaderName));                          \
+  }
+
+Shader::~Shader() {
+  if (programId != 0) {
+    glDeleteProgram(programId);
+    programId = 0;
+  }
+}
+
+Shader::Shader(Shader &&other) noexcept
+    : programId(other.programId), name(std::move(other.name)) {
+  other.programId = 0;
+}
+
+Shader &Shader::operator=(Shader &&other) noexcept {
+  if (this != &other) {
+    if (programId != 0) {
+      glDeleteProgram(programId);
+    }
+    programId = other.programId;
+    name = std::move(other.name);
+    other.programId = 0;
+  }
+  return *this;
+}
+
+utils::Result<void> Shader::bind() const {
+  CHECK_SHADER_INITIALIZED()
+  glUseProgram(programId);
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformInt(std::string_view name, int value) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform1i(location, value);
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformFloat(std::string_view name, float value) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform1f(location, value);
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformVec3(std::string_view name, const glm::vec3 &vector) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform3fv(location, 1, &vector[0]);
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformMat4(std::string_view name, const glm::mat4 &matrix) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniformMatrix4fv(location, 1, GL_FALSE, &matrix[0][0]);
+  return utils::Result<void>();
+}

@@ -5,6 +5,12 @@
 #include <string>
 #include <vector>
 
+#define PROPAGATE_ERROR(op) \
+  auto res = (op);          \
+  if (res.has_error()) {    \
+    return res;             \
+  }
+
 namespace proc_world::utils {
 
 /// @class Result<T>
@@ -12,7 +18,8 @@ namespace proc_world::utils {
 /// success and error states.
 ///
 /// @tparam T Type of the successful result.
-template <typename T> class Result {
+template <typename T>
+class [[nodiscard]] Result {
 public:
   /// @brief Constructors for success and error states.
   Result() : result_(T{}) {}
@@ -49,6 +56,15 @@ public:
   /// @return The error message.
   inline const std::string &error() const { return result_.error(); }
 
+  /// @brief Throws an exception if the result is an error.
+  /// @return The successful value.
+  inline T &&unwrap() {
+    if (has_error()) {
+      throw std::runtime_error(result_.error());
+    }
+    return std::move(result_.value());
+  }
+
 private:
   std::expected<T, std::string> result_; ///< Underlying expected result.
 };
@@ -56,7 +72,8 @@ private:
 /// @class Result<void>
 /// @brief A specialization of Result for void type, supporting multiple
 /// combined results.
-template <> class Result<void> {
+template <>
+class [[nodiscard]] Result<void> {
 public:
   /// @brief Constructs a successful result.
   Result() : statuses_{true}, errors_{} {}
@@ -80,6 +97,15 @@ public:
     res.errors_.insert(res.errors_.end(), rhs.errors_.begin(),
                        rhs.errors_.end());
     return res;
+  }
+
+  // @brief Assignmend operator for the combination of two Result<void> instances.
+  // @param rhs The right-hand side Result<void> to combine.
+  // @return The combined Result<void> instance.
+  Result &operator|=(const Result &rhs) {
+    statuses_.insert(statuses_.end(), rhs.statuses_.begin(), rhs.statuses_.end());
+    errors_.insert(errors_.end(), rhs.errors_.begin(), rhs.errors_.end());
+    return *this;
   }
 
   /// @brief Returns true if all combined results are successful.
@@ -108,6 +134,13 @@ public:
       }
     }
     return oss.str();
+  }
+
+  /// @brief Throws an exception if any combined result is an error.
+  inline void unwrap() {
+    if (has_error()) {
+      throw std::runtime_error(error());
+    }
   }
 
 private:

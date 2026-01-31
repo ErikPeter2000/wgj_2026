@@ -30,9 +30,19 @@ classDiagram
         +std::expected<Mesh, std::string> meshChunk(Chunk *chunk)
     }
 
+    Chunk *-- VoxelGrid : owns
+    World *-- Chunk : owns
+
+    ChunkMesher <|-- MarchingCubesChunkMesher : derives
+    ChunkMesher ..> Chunk : receives
+
+```
+
+```mermaid
+classDiagram
     class MeshFactory {
-        +std::expected<Mesh, std::string> createMeshNonIndexed(std::vector<VertexAttribute> vertexAttributes, std::vector<float> &&vertexData)
-        +std::expected<Mesh, std::string> createMeshIndexed(std::vector<VertexAttribute> vertexAttributes, std::vector<float> &&vertexData, std::vector<uint32_t> &&indexData)
+        +std::expected<Mesh, std::string> createMeshNonIndexed(...)
+        +std::expected<Mesh, std::string> createMeshIndexed(...)
     }
 
     class MeshNonIndexed {
@@ -63,18 +73,18 @@ classDiagram
         +uint8_t size
     }
 
-    Chunk *-- VoxelGrid : owns
-    World *-- Chunk : owns
-
-    ChunkMesher <|-- MarchingCubesChunkMesher : derives
-    ChunkMesher ..> MeshFactory : calls
-    ChunkMesher ..> Chunk : receives
-
     MeshFactory ..> MeshIndexed : instanciates
     MeshFactory ..> MeshNonIndexed : instanciates
 
-    %% Mesh <|-- MeshNonIndexed : derives
-    %% Mesh <|-- MeshIndexed : derives
-    %% VertexAttribute *-- Mesh : owns
+    Mesh <|-- MeshNonIndexed : derives
+    Mesh <|-- MeshIndexed : derives
+    VertexAttribute *-- Mesh : owns
+```
+
+```mermaid
+classDiagram
+    class GameObject {
+        
+    }
 
 ```
