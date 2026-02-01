@@ -6,6 +6,8 @@
 
 namespace proc_world::object_system {
 
+/// @struct GameObject
+/// @brief Represents a game object with associated mesh and material.
 struct GameObject {
   utils::Handle<graphics::Mesh> mesh;         ///< Handle to the mesh associated with the game object.
   utils::Handle<graphics::Material> material; ///< Handle to the material associated with the game object.

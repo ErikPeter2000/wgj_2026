@@ -55,6 +55,7 @@ private:
   utils::Result<void> drawGameObject(object_system::GameObject &gameObject);
 
   /// @brief Draws the post-processed scene to the default framebuffer.
+  /// @param postProcessor The post-processor containing the post-process material, mesh and frame buffer.
   /// @return Result indicating success or failure of the post-process draw operation.
   utils::Result<void> drawPostProcess(PostProcessor &postProcessor);
 
@@ -63,18 +64,32 @@ private:
   utils::Result<Mesh> createScreenQuad();
 
   /// @brief Sets up post-processing framebuffer object (FBO).
+  /// @param width Width of the FBO.
+  /// @param height Height of the FBO.
   /// @return Result containing the created FBO ID.
   utils::Result<uint32_t> createPostProcessFbo(uint32_t width, uint32_t height);
 
   /// @brief Creates a screen buffer for post-processing.
+  /// @param width Width of the color texture.
+  /// @param height Height of the color texture.
+  /// @param fbo Framebuffer object ID to attach the color texture to.
   /// @return Result containing the created screen buffer ID.
   utils::Result<uint32_t> createPostProcessColorTexture(uint32_t width, uint32_t height, uint32_t fbo);
 
   /// @brief Creates a depth buffer for post-processing.
+  /// @param width Width of the depth texture.
+  /// @param height Height of the depth texture.
+  /// @param fbo Framebuffer object ID to attach the depth texture to.
   /// @return Result containing the created depth buffer ID.
   utils::Result<uint32_t> createPostProcessDepthTexture(uint32_t width, uint32_t height, uint32_t fbo);
 
   /// @brief Creates a post-processing material.
+  /// @param postProcessShaderName Name of the post-processing shader.
+  /// @param vertexShaderPath Path to the vertex shader file.
+  /// @param fragmentShaderPath Path to the fragment shader file.
+  /// @param colorTexture Handle to the color texture.
+  /// @param depthTexture Handle to the depth texture.
+  /// @param materialValues Vector of material uniform values.
   /// @return Result containing the created material.
   utils::Result<Material> createPostProcessMaterial(std::string_view postProcessShaderName,
                                                     std::string_view vertexShaderPath,
@@ -84,6 +99,8 @@ private:
                                                     const std::vector<MaterialValue> &materialValues);
 
   /// @brief Binds all textures of a material to the shader.
+  /// @param material The material whose textures are to be bound.
+  /// @param shader The shader to bind the textures to.
   /// @return Result indicating success or failure of the texture binding operation.
   utils::Result<void> bindMaterialTextures(const Material &material, const Shader &shader);
 };

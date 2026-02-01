@@ -22,11 +22,14 @@ struct VertexAttribute {
 };
 
 /// @class Mesh
-/// @brief Class for 3D meshes.
+/// @brief Represents a 3D mesh with vertex attributes and data.
 class Mesh {
   friend class MeshFactory;
 
 public:
+  /// @brief Constructor.
+  Mesh() : indexed(false), vao(0), vbo(0), floatsPerVertex(0), vertexCount(0) {};
+
   /// @brief Destructor.
   ~Mesh();
 
@@ -50,8 +53,7 @@ public:
   utils::Result<void> addVertexAttribute(std::string_view name, size_t size);
 
 private:
-  Mesh() : indexed(false), vao(0), vbo(0), floatsPerVertex(0), vertexCount(0) {};
-
+  /// @brief Indicates if the mesh is indexed.
   bool indexed; ///< Indicates if the mesh is indexed.
 
   uint32_t vao; ///< Vertex Array Object.
