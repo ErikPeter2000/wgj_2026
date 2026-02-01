@@ -1,5 +1,7 @@
 #include "proc_world/core/render_system.h"
 
+#include <glad/glad.h>
+
 using namespace proc_world;
 using namespace proc_world::graphics;
 
@@ -55,6 +57,12 @@ utils::Result<void> RenderSystem::drawGameObject(object_system::GameObject &game
 
   // Draw mesh
   PROPAGATE_ERROR(mesh->draw());
+
+  // Check for GL errors
+  GLenum err;
+  while ((err = glGetError()) != GL_NO_ERROR) {
+    return utils::Result<void>(std::format("OpenGL error: {}", err));
+  }
 
   return utils::Result<void>();
 }

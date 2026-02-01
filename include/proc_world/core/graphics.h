@@ -9,6 +9,8 @@
 #include <memory>
 #include <utility>
 
+#include "proc_world/core/shader.h"
+#include "proc_world/core/utils/handle.h"
 #include "proc_world/core/utils/result.h"
 
 namespace proc_world::graphics {
@@ -59,6 +61,13 @@ public:
     return windowPtr ? glfwWindowShouldClose(windowPtr.get()) : true;
   }
 
+  /// @brief Enables post-processing with the specified shader.
+  /// @param postProcessShader Shader to use for post-processing.
+  void enablePostProcessing(utils::Handle<graphics::Shader> postProcessShader);
+
+  /// @brief Disables post-processing.
+  void disablePostProcessing();
+
 private:
   std::unique_ptr<GLFWwindow, decltype(&glfwDestroyWindow)> windowPtr; ///< Pointer to the GLFW window.
   std::pair<int, int> windowSize;                                      ///< Current window width and height.
@@ -68,6 +77,8 @@ private:
   unsigned int screenFbo;                                              ///< FBO for post-processing.
   unsigned int screenTexture;                                          ///< Color buffer texture.
   unsigned int screenDepthTexture;                                     ///< Depth buffer texture.
+  bool postProcessingEnabled = false;                                  ///< Flag to enable/disable post-processing.
+  utils::Handle<graphics::Shader> postProcessShader;                   ///< Shader for post-processing.
 
   /// @brief Initializes the screen texture.
   void initScreenTexture(unsigned int width, unsigned int height);

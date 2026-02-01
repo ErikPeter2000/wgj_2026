@@ -74,7 +74,12 @@ utils::Result<void> Graphics::init(int width, int height, std::string_view title
 }
 
 utils::Result<void> Graphics::prepareScenePass() {
-  glBindFramebuffer(GL_FRAMEBUFFER, screenFbo);
+  if (postProcessingEnabled) {
+    glBindFramebuffer(GL_FRAMEBUFFER, screenFbo);
+  } else {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  }
+
   glViewport(0, 0, windowSize.first, windowSize.second);
   glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -100,17 +105,6 @@ utils::Result<void> Graphics::processInput() {
 }
 
 utils::Result<void> Graphics::swapBuffers() {
-  // Bind default framebuffer
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  glViewport(0, 0, windowSize.first, windowSize.second);
-  glClear(GL_COLOR_BUFFER_BIT);
-
-  // Bind screen texture and draw quad to display FBO contents
-  glBindVertexArray(screenQuadVao);
-  glBindTexture(GL_TEXTURE_2D, screenTexture);
-  glDrawArrays(GL_TRIANGLES, 0, 6);
-  glBindVertexArray(0);
-
   if (windowPtr) {
     glfwSwapBuffers(windowPtr.get());
     return utils::Result<void>();
