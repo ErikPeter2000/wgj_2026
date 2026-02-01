@@ -44,11 +44,23 @@ public:
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setUniformFloat(std::string_view name, float value) const;
 
+  /// @brief Sets a uniform 2D vector in the shader program.
+  /// @param name Name of the uniform variable.
+  /// @param vector GLM 2D vector to set.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUniformVec2(std::string_view name, const glm::vec2 &vector) const;
+
   /// @brief Sets a uniform 3D vector in the shader program.
   /// @param name Name of the uniform variable.
   /// @param vector GLM 3D vector to set.
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setUniformVec3(std::string_view name, const glm::vec3 &vector) const;
+
+  /// @brief Sets a uniform 4D vector in the shader program.
+  /// @param name Name of the uniform variable.
+  /// @param vector GLM 4D vector to set.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUniformVec4(std::string_view name, const glm::vec4 &vector) const;
 
   /// @brief Sets a uniform 4x4 matrix in the shader program.
   /// @param name Name of the uniform variable.
@@ -56,13 +68,30 @@ public:
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setUniformMat4(std::string_view name, const glm::mat4 &matrix) const;
 
+  /// @brief Sets a texture unit uniform in the shader program.
+  /// @brief Sets a boolean uniform in the shader program.
+  /// @param name Name of the uniform variable.
+  /// @param value Boolean value to set.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUniformBool(std::string_view name, bool value) const;
+
+  /// @param unit Texture unit index.
+  /// @param name Name of the uniform variable.
+  /// @param id OpenGL texture ID.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUniformTextureUnit(uint8_t unit, std::string_view name, uint32_t id) const;
+
   /// @brief Gets the ID of the shader program.
   /// @return OpenGL shader program ID.
-  inline uint32_t getProgramId() const noexcept { return programId; }
+  inline uint32_t getProgramId() const noexcept {
+    return programId;
+  }
 
   /// @brief Gets the name of the shader program.
   /// @return Name of the shader program.
-  inline std::string_view getName() const noexcept { return name; }
+  inline std::string_view getName() const noexcept {
+    return name;
+  }
 
 private:
   uint32_t programId; ///< OpenGL shader program ID.

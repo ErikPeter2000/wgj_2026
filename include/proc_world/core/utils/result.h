@@ -6,9 +6,11 @@
 #include <vector>
 
 #define PROPAGATE_ERROR(op) \
-  auto res = (op);          \
-  if (res.has_error()) {    \
-    return res;             \
+  {                         \
+    auto res = (op);        \
+    if (res.hasError()) {   \
+      return res.error();   \
+    }                       \
   }
 
 namespace proc_world::utils {
@@ -42,13 +44,13 @@ public:
 
   /// @brief Returns true if result contains a successful value.
   /// @return True if successful, false if error.
-  inline bool has_value() const { return result_.has_value(); }
+  inline bool hasValue() const { return result_.has_value(); }
 
   /// @brief Returns true if result contains an error.
   /// @return True if error, false if successful.
-  inline bool has_error() const { return !result_.has_value(); }
+  inline bool hasError() const { return !result_.has_value(); }
 
-  /// @brief Returns the successful value.
+  /// @brief Moves and returns the successful value.
   /// @return The successful value.
   inline T &&value() { return std::move(result_.value()); }
 
@@ -59,7 +61,7 @@ public:
   /// @brief Throws an exception if the result is an error.
   /// @return The successful value.
   inline T &&unwrap() {
-    if (has_error()) {
+    if (hasError()) {
       throw std::runtime_error(result_.error());
     }
     return std::move(result_.value());
@@ -110,11 +112,11 @@ public:
 
   /// @brief Returns true if all combined results are successful.
   /// @return True if all successful, false otherwise.
-  inline bool has_value() const { return !has_error(); }
+  inline bool hasValue() const { return !hasError(); }
 
   /// @brief Returns true if any combined result is an error.
   /// @return True if any error exists, false otherwise.
-  inline bool has_error() const {
+  inline bool hasError() const {
     for (bool s : statuses_) {
       if (!s)
         return true;
@@ -138,7 +140,7 @@ public:
 
   /// @brief Throws an exception if any combined result is an error.
   inline void unwrap() {
-    if (has_error()) {
+    if (hasError()) {
       throw std::runtime_error(error());
     }
   }

@@ -87,7 +87,7 @@ utils::Result<void> Graphics::pollEvents() {
   return utils::Result<void>();
 }
 
-utils::Result<void> Graphics::processInputs() {
+utils::Result<void> Graphics::processInput() {
   if (!windowPtr) {
     return utils::Result<void>("Window pointer is null");
   }
@@ -100,6 +100,17 @@ utils::Result<void> Graphics::processInputs() {
 }
 
 utils::Result<void> Graphics::swapBuffers() {
+  // Bind default framebuffer
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glViewport(0, 0, windowSize.first, windowSize.second);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  // Bind screen texture and draw quad to display FBO contents
+  glBindVertexArray(screenQuadVao);
+  glBindTexture(GL_TEXTURE_2D, screenTexture);
+  glDrawArrays(GL_TRIANGLES, 0, 6);
+  glBindVertexArray(0);
+
   if (windowPtr) {
     glfwSwapBuffers(windowPtr.get());
     return utils::Result<void>();

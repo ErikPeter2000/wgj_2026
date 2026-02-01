@@ -3,18 +3,10 @@
 #include <cstdint>
 #include <vector>
 
+#include "proc_world/core/utils/handle.h"
 #include "proc_world/core/utils/result.h"
 
 namespace proc_world::utils {
-
-/// @struct Handle
-/// @brief A generic handle structure for resource management.
-/// @tparam T The type of resource the handle refers to.
-template <typename T>
-struct Handle {
-  size_t index;        ///< The index of the resource in the store.
-  uint32_t generation; ///< The generation of the resource for validity checks.
-};
 
 /// @struct Slot
 /// @brief A slot structure to hold a resource

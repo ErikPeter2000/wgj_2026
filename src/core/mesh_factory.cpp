@@ -1,57 +1,59 @@
 #include "proc_world/core/mesh_factory.h"
 
 using namespace proc_world;
-using namespace proc_world::mesh;
+using namespace proc_world::graphics;
 
-utils::Result<std::unique_ptr<Mesh>> MeshFactory::createMeshNonIndexed(std::vector<float> &&vertices, std::vector<VertexAttribute> &&attributes) {
-  auto mesh = std::unique_ptr<MeshNonIndexed>(new MeshNonIndexed());
+utils::Result<Mesh> MeshFactory::createMeshNonIndexed(std::vector<float> &&vertices, std::vector<VertexAttribute> &&attributes) {
+  Mesh mesh;
 
-  mesh->vertexData = std::move(vertices);
-  mesh->vertexAttributes = std::move(attributes);
-
-  // Calculate floats per vertex and vertex count
-  mesh->floatsPerVertex = 0;
-  for (const auto &attr : mesh->vertexAttributes) {
-    mesh->floatsPerVertex += attr.size;
-  }
-  mesh->vertexCount = mesh->vertexData.size() / mesh->floatsPerVertex;
-
-  // Initialize buffers
-  utils::Result<void> error = initVao(*mesh);
-  error |= initVbo(*mesh);
-  if (error.has_error()) {
-    return utils::Result<std::unique_ptr<Mesh>>(error.error());
-  }
-
-  return utils::Result<std::unique_ptr<Mesh>>(std::move(mesh));
-}
-
-utils::Result<std::unique_ptr<Mesh>> MeshFactory::createMeshIndexed(std::vector<float> &&vertices, std::vector<unsigned int> &&indices, std::vector<VertexAttribute> &&attributes) {
-  auto mesh = std::unique_ptr<MeshIndexed>(new MeshIndexed());
-
-  mesh->vertexData = std::move(vertices);
-  mesh->vertexAttributes = std::move(attributes);
-  mesh->indexData = std::move(indices);
+  mesh.vertexData = std::move(vertices);
+  mesh.vertexAttributes = std::move(attributes);
+  mesh.indexed = false;
 
   // Calculate floats per vertex and vertex count
-  mesh->floatsPerVertex = 0;
-  for (const auto &attr : mesh->vertexAttributes) {
-    mesh->floatsPerVertex += attr.size;
+  mesh.floatsPerVertex = 0;
+  for (const auto &attr : mesh.vertexAttributes) {
+    mesh.floatsPerVertex += attr.size;
   }
-  mesh->vertexCount = mesh->indexData.size();
+  mesh.vertexCount = mesh.vertexData.size() / mesh.floatsPerVertex;
 
   // Initialize buffers
-  utils::Result<void> error = initVao(*mesh);
-  error |= initVbo(*mesh);
-  error |= initEbo(*mesh);
-  if (error.has_error()) {
-    return utils::Result<std::unique_ptr<Mesh>>(error.error());
+  utils::Result<void> error = initVao(mesh);
+  error |= initVbo(mesh);
+  if (error.hasError()) {
+    return utils::Result<Mesh>(error.error());
   }
 
-  return utils::Result<std::unique_ptr<Mesh>>(std::move(mesh));
+  return utils::Result<Mesh>(std::move(mesh));
 }
 
-utils::Result<std::unique_ptr<Mesh>> MeshFactory::createQuadMesh() {
+utils::Result<Mesh> MeshFactory::createMeshIndexed(std::vector<float> &&vertices, std::vector<unsigned int> &&indices, std::vector<VertexAttribute> &&attributes) {
+  Mesh mesh;
+
+  mesh.vertexData = std::move(vertices);
+  mesh.vertexAttributes = std::move(attributes);
+  mesh.indices = std::move(indices);
+  mesh.indexed = true;
+
+  // Calculate floats per vertex and vertex count
+  mesh.floatsPerVertex = 0;
+  for (const auto &attr : mesh.vertexAttributes) {
+    mesh.floatsPerVertex += attr.size;
+  }
+  mesh.vertexCount = mesh.indices.size();
+
+  // Initialize buffers
+  utils::Result<void> error = initVao(mesh);
+  error |= initVbo(mesh);
+  error |= initEbo(mesh);
+  if (error.hasError()) {
+    return utils::Result<Mesh>(error.error());
+  }
+
+  return utils::Result<Mesh>(std::move(mesh));
+}
+
+utils::Result<Mesh> MeshFactory::createQuadMesh() {
   // Define quad vertices (position and texture coordinates)
   std::vector<float> vertices = {
       // positions      // texCoords
@@ -126,7 +128,7 @@ utils::Result<void> MeshFactory::initVbo(Mesh &mesh) {
   return utils::Result<void>();
 }
 
-utils::Result<void> MeshFactory::initEbo(MeshIndexed &mesh) {
+utils::Result<void> MeshFactory::initEbo(Mesh &mesh) {
   // Ensure VAO is initialized, and bind it
   if (!mesh.vao) {
     return utils::Result<void>("VAO must be initialized before EBO");
@@ -142,8 +144,8 @@ utils::Result<void> MeshFactory::initEbo(MeshIndexed &mesh) {
   glGenBuffers(1, &mesh.ebo);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh.ebo);
   glBufferData(GL_ELEMENT_ARRAY_BUFFER,
-               mesh.indexData.size() * sizeof(unsigned int),
-               mesh.indexData.data(),
+               mesh.indices.size() * sizeof(unsigned int),
+               mesh.indices.data(),
                GL_STATIC_DRAW);
 
   // Unbind VAO (EBO remains bound to VAO)

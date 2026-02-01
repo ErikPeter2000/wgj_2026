@@ -43,7 +43,7 @@ public:
 
   /// @brief Processes input events.
   /// @return Result indicating success or failure of the input processing operation.
-  utils::Result<void> processInputs();
+  utils::Result<void> processInput();
 
   /// @brief Gets the window title.
   /// @return The window title as a string view.

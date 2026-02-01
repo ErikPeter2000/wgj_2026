@@ -1,11 +1,10 @@
 #pragma once
 
-#include <memory>
 #include <vector>
 
 #include "proc_world/core/mesh.h"
 
-namespace proc_world::mesh {
+namespace proc_world::graphics {
 
 /// @class MeshFactory
 /// @brief Factory class for creating mesh instances.
@@ -15,24 +14,24 @@ public:
   ///
   /// @param vertices Vector of vertex data.
   /// @param attributes Vector of vertex attributes.
-  /// @return A unique pointer to the created MeshNonIndexed instance.
-  static utils::Result<std::unique_ptr<Mesh>> createMeshNonIndexed(std::vector<float> &&vertices, std::vector<VertexAttribute> &&attributes);
+  /// @return Result containing the created Mesh or an error message.
+  static utils::Result<Mesh> createMeshNonIndexed(std::vector<float> &&vertices, std::vector<VertexAttribute> &&attributes);
 
   /// @brief Creates an indexed mesh.
   ///
   /// @param vertices Vector of vertex data.
   /// @param indices Vector of index data.
   /// @param attributes Vector of vertex attributes.
-  /// @return A unique pointer to the created MeshIndexed instance.
-  static utils::Result<std::unique_ptr<Mesh>> createMeshIndexed(std::vector<float> &&vertices, std::vector<unsigned int> &&indices, std::vector<VertexAttribute> &&attributes);
+  /// @return Result containing the created Mesh or an error message.
+  static utils::Result<Mesh> createMeshIndexed(std::vector<float> &&vertices, std::vector<unsigned int> &&indices, std::vector<VertexAttribute> &&attributes);
 
   /// @brief Creates a non-indexed quad mesh with position and texture coordinates.
   ///
   /// Position attribute: 3 floats (x, y, z)
   /// Texture coordinate attribute: 2 floats (u, v)
   ///
-  /// @return A unique pointer to the created MeshNonIndexed quad instance.
-  static utils::Result<std::unique_ptr<Mesh>> createQuadMesh();
+  /// @return Result containing the created quad Mesh or an error message.
+  static utils::Result<Mesh> createQuadMesh();
 
 private:
   /// @brief Initialises the VAO.
@@ -45,7 +44,7 @@ private:
 
   /// @brief Initialises the EBO.
   /// @return Result indicating success or failure of the EBO initialization.
-  static utils::Result<void> initEbo(MeshIndexed &mesh);
+  static utils::Result<void> initEbo(Mesh &mesh);
 };
 
-} // namespace proc_world::mesh
+} // namespace proc_world::graphics

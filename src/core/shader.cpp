@@ -63,11 +63,27 @@ utils::Result<void> Shader::setUniformFloat(std::string_view name, float value) 
   return utils::Result<void>();
 }
 
+utils::Result<void> Shader::setUniformVec2(std::string_view name, const glm::vec2 &vector) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform2fv(location, 1, &vector[0]);
+  return utils::Result<void>();
+}
+
 utils::Result<void> Shader::setUniformVec3(std::string_view name, const glm::vec3 &vector) const {
   CHECK_SHADER_INITIALIZED()
   GLint location = glGetUniformLocation(programId, name.data());
   CHECK_UNIFORM_LOCATION(location, name, this->name)
   glUniform3fv(location, 1, &vector[0]);
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformVec4(std::string_view name, const glm::vec4 &vector) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform4fv(location, 1, &vector[0]);
   return utils::Result<void>();
 }
 
@@ -77,4 +93,19 @@ utils::Result<void> Shader::setUniformMat4(std::string_view name, const glm::mat
   CHECK_UNIFORM_LOCATION(location, name, this->name)
   glUniformMatrix4fv(location, 1, GL_FALSE, &matrix[0][0]);
   return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformBool(std::string_view name, bool value) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform1i(location, static_cast<int>(value));
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformTextureUnit(uint8_t unit, std::string_view name, uint32_t id) const {
+  CHECK_SHADER_INITIALIZED()
+  glActiveTexture(GL_TEXTURE0 + static_cast<unsigned int>(unit));
+  glBindTexture(GL_TEXTURE_2D, id);
+  return setUniformInt(name, static_cast<int>(unit));
 }
