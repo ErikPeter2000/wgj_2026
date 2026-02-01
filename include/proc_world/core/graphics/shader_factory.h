@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-#include "proc_world/core/shader.h"
+#include "proc_world/core/graphics/shader.h"
 #include "proc_world/core/utils/result.h"
 
 namespace proc_world::graphics {

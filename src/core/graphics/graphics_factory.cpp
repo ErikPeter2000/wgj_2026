@@ -1,4 +1,4 @@
-#include "proc_world/core/graphics_factory.h"
+#include "proc_world/core/graphics/graphics_factory.h"
 
 #include <glad/glad.h>
 

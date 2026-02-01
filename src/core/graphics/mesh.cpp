@@ -1,4 +1,4 @@
-#include "proc_world/core/mesh.h"
+#include "proc_world/core/graphics/mesh.h"
 
 using namespace proc_world;
 using namespace proc_world::graphics;

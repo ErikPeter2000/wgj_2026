@@ -8,6 +8,6 @@ uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
 
 void main() {
-  FragColor = mix(texture(colorTexture, TexCoords), texture(depthTexture, TexCoords), 0.5);
+  FragColor = mix(texture(colorTexture, TexCoords), texture(depthTexture, TexCoords), 0.001);
 }
 

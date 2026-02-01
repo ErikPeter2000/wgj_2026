@@ -1,9 +1,8 @@
-#include "proc_world/core/game_object.h"
-#include "proc_world/core/mesh_factory.h"
-#include "proc_world/core/render_system.h"
-#include "proc_world/core/scene.h"
-#include "proc_world/core/shader_factory.h"
-#include "proc_world/core/utils/result.h"
+#include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/scene.h"
+#include "proc_world/core/graphics/mesh_factory.h"
+#include "proc_world/core/graphics/render_system.h"
+#include "proc_world/core/graphics/shader_factory.h"
 
 using namespace proc_world;
 
@@ -29,8 +28,8 @@ int main() {
   auto mesh = graphics::MeshFactory::createQuadMesh().unwrap();
   auto meshHandle = renderSystem.meshStore.add(std::move(mesh));
 
-  auto scene = object_system::Scene();
-  object_system::GameObject quadObject = {
+  auto scene = game_objects::Scene();
+  game_objects::GameObject quadObject = {
       .mesh = meshHandle,
       .material = materialHandle,
   };

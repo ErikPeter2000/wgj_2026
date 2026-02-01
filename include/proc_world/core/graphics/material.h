@@ -5,8 +5,8 @@
 #include <variant>
 #include <vector>
 
-#include "proc_world/core/shader.h"
-#include "proc_world/core/texture.h"
+#include "proc_world/core/graphics/shader.h"
+#include "proc_world/core/graphics/texture.h"
 #include "proc_world/core/utils/handle.h"
 
 namespace proc_world::graphics {

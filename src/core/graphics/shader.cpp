@@ -1,6 +1,6 @@
 #include <glad/glad.h>
 
-#include "proc_world/core/shader.h"
+#include "proc_world/core/graphics/shader.h"
 
 using namespace proc_world;
 using namespace proc_world::graphics;

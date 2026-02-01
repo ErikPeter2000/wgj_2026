@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "proc_world/core/mesh.h"
+#include "proc_world/core/graphics/mesh.h"
 
 namespace proc_world::graphics {
 
@@ -32,6 +32,15 @@ public:
   ///
   /// @return Result containing the created quad Mesh or an error message.
   static utils::Result<Mesh> createQuadMesh();
+
+  /// @brief Creates a unit non-indexed cube mesh with position, texture coordinates, and normals.
+  ///
+  /// Position attribute: 3 floats (x, y, z)
+  /// Texture coordinate attribute: 2 floats (u, v)
+  /// Normal attribute: 3 floats (nx, ny, nz)
+  ///
+  /// @return Result containing the created cube Mesh or an error message.
+  static utils::Result<Mesh> createCubeMesh();
 
 private:
   /// @brief Initialises the VAO.

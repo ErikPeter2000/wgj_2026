@@ -1,6 +1,7 @@
+#include "proc_world/core/graphics/graphics.h"
+
 #include <glad/glad.h>
 
-#include "proc_world/core/graphics.h"
 
 using namespace proc_world;
 using namespace proc_world::graphics;

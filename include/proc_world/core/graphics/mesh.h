@@ -8,7 +8,7 @@
 #include <GLFW/glfw3.h>
 #endif
 
-#include "utils/result.h"
+#include "proc_world/core/utils/result.h"
 
 namespace proc_world::graphics {
 

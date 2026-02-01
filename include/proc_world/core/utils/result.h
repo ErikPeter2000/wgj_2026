@@ -5,6 +5,14 @@
 #include <string>
 #include <vector>
 
+#define PROPAGATE_ERROR_REF(op) \
+  {                             \
+    auto res = &(op);           \
+    if (res->hasError()) {      \
+      return res->error();      \
+    }                           \
+  }
+
 #define PROPAGATE_ERROR(op) \
   {                         \
     auto res = (op);        \
@@ -41,6 +49,17 @@ public:
   /// @brief Constructs an error result with move semantics.
   /// @param error The error message.
   Result(std::string &&error) : result_(std::unexpected(std::move(error))) {}
+
+  /// @brief Conversion constructor from Result<U> to Result<T>.
+  /// Allows implicit conversion when error propagation is needed.
+  template <typename U>
+  Result(const Result<U> &other) {
+    if (other.hasError()) {
+      result_ = std::unexpected(other.error());
+    } else {
+      result_ = other.value();
+    }
+  }
 
   /// @brief Returns true if result contains a successful value.
   /// @return True if successful, false if error.
@@ -88,6 +107,19 @@ public:
 
   /// @brief Constructs an error result with move semantics.
   Result(std::string &&error) : statuses_{false}, errors_{std::move(error)} {}
+
+  /// @brief Conversion constructor from Result<T> to Result<void>.
+  /// Allows implicit conversion when error propagation is needed.
+  template <typename U>
+  Result(const Result<U> &other) {
+    if (other.hasError()) {
+      statuses_ = {false};
+      errors_ = {other.error()};
+    } else {
+      statuses_ = {true};
+      errors_ = {};
+    }
+  }
 
   /// @brief Combines two Result<void> instances.
   Result operator|(const Result &rhs) const {

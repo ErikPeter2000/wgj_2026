@@ -1,4 +1,4 @@
-#include "proc_world/core/mesh_factory.h"
+#include "proc_world/core/graphics/mesh_factory.h"
 
 using namespace proc_world;
 using namespace proc_world::graphics;
@@ -74,7 +74,34 @@ utils::Result<Mesh> MeshFactory::createQuadMesh() {
   return createMeshNonIndexed(std::move(vertices), std::move(attributes));
 }
 
-utils::Result<void> MeshFactory::initVao(Mesh &mesh) {
+utils::Result<Mesh> MeshFactory::createCubeMesh() {
+  // Define cube vertices (position and texture coordinates)
+  std::vector<float> vertices = {
+      // clang-format off
+    // positions        // texCoords
+    -1.0f, -1.0f, -1.0f, 0.0f, 0.0f, 
+    1.0f, -1.0f, -1.0f, 1.0f, 0.0f,
+    1.0f, 1.0f, -1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, -1.0f, 1.0f, 1.0f,
+    -1.0f, 1.0f, -1.0f, 0.0f, 1.0f,
+    -1.0f, -1.0f, -1.0f, 0.0f, 0.0f,
+
+    -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
+    1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+      // clang-format on
+  };
+
+  // Define vertex attributes
+  std::vector<VertexAttribute>
+      attributes = {
+          {"position", 3}, // x, y, z
+          {"texCoord", 2}  // u, v
+      };
+  return createMeshNonIndexed(std::move(vertices), std::move(attributes));
+}
+
+utils::Result<void>
+MeshFactory::initVao(Mesh &mesh) {
   // Check if VAO is already initialized
   if (mesh.vao != 0) {
     return utils::Result<void>("VAO is already initialized");
