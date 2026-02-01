@@ -2,9 +2,11 @@
 
 #include "proc_world/core/graphics.h"
 #include "proc_world/core/material.h"
+#include "proc_world/core/post_processor.h"
 #include "proc_world/core/scene.h"
 #include "proc_world/core/shader.h"
 #include "proc_world/core/texture.h"
+#include "proc_world/core/utils/handle.h"
 #include "proc_world/core/utils/resource_store.h"
 #include "proc_world/core/utils/result.h"
 
@@ -24,7 +26,7 @@ public:
   /// @param height Height of the window.
   /// @param title Title of the window.
   /// @return Result indicating success or failure of the initialization.
-  utils::Result<void> init(int width, int height, std::string_view title);
+  utils::Result<void> init(uint32_t width, uint32_t height, std::string_view title, bool postProcess = false);
 
   /// @brief Performs a full frame pass.
   ///
@@ -44,12 +46,46 @@ public:
   }
 
 private:
-  Graphics graphics; ///< Graphics context.
+  Graphics graphics;           ///< Graphics context.
+  PostProcessor postProcessor; ///< Post-processing system.
 
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.
   /// @return Result indicating success or failure of the draw operation.
   utils::Result<void> drawGameObject(object_system::GameObject &gameObject);
+
+  /// @brief Draws the post-processed scene to the default framebuffer.
+  /// @return Result indicating success or failure of the post-process draw operation.
+  utils::Result<void> drawPostProcess(PostProcessor &postProcessor);
+
+  /// @brief Creates a screen-aligned quad mesh.
+  /// @return Result containing the created mesh.
+  utils::Result<Mesh> createScreenQuad();
+
+  /// @brief Sets up post-processing framebuffer object (FBO).
+  /// @return Result containing the created FBO ID.
+  utils::Result<uint32_t> createPostProcessFbo(uint32_t width, uint32_t height);
+
+  /// @brief Creates a screen buffer for post-processing.
+  /// @return Result containing the created screen buffer ID.
+  utils::Result<uint32_t> createPostProcessColorTexture(uint32_t width, uint32_t height, uint32_t fbo);
+
+  /// @brief Creates a depth buffer for post-processing.
+  /// @return Result containing the created depth buffer ID.
+  utils::Result<uint32_t> createPostProcessDepthTexture(uint32_t width, uint32_t height, uint32_t fbo);
+
+  /// @brief Creates a post-processing material.
+  /// @return Result containing the created material.
+  utils::Result<Material> createPostProcessMaterial(std::string_view postProcessShaderName,
+                                                    std::string_view vertexShaderPath,
+                                                    std::string_view fragmentShaderPath,
+                                                    utils::Handle<Texture> colorTexture,
+                                                    utils::Handle<Texture> depthTexture,
+                                                    const std::vector<MaterialValue> &materialValues);
+
+  /// @brief Binds all textures of a material to the shader.
+  /// @return Result indicating success or failure of the texture binding operation.
+  utils::Result<void> bindMaterialTextures(const Material &material, const Shader &shader);
 };
 
 } // namespace proc_world::graphics

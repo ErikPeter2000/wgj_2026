@@ -43,15 +43,19 @@ public:
   /// @param handle The handle of the resource to retrieve.
   /// @return A Result containing a pointer to the resource or an error message otherwise.
   Result<T *> get(const Handle<T> &handle) {
+    if (!handle.isValid()) {
+      return Result<T *>("Invalid handle: handle is marked as invalid.");
+    }
+
     if (handle.index >= slots.size()) {
-      return Result<T *>(std::format("Invalid handle: index {} out of bounds {}",
+      return Result<T *>(std::format("Invalid handle: index {} out of bounds {}.",
                                      handle.index,
                                      slots.size()));
     }
 
     Slot<T> &slot = slots[handle.index];
     if (slot.generation != handle.generation) {
-      return Result<T *>(std::format("Invalid handle: index {}, got generation {}, expected {}",
+      return Result<T *>(std::format("Invalid handle: index {}, got generation {}, expected {}.",
                                      handle.index,
                                      handle.generation,
                                      slot.generation));

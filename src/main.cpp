@@ -10,7 +10,7 @@ using namespace proc_world;
 int main() {
   graphics::RenderSystem renderSystem;
 
-  renderSystem.init(800, 600, "DevAppWindow").unwrap();
+  renderSystem.init(800, 600, "DevAppWindow", true).unwrap();
 
   auto shader = graphics::ShaderFactory::createShaderFromFiles(
                     "debug",

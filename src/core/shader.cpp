@@ -103,7 +103,7 @@ utils::Result<void> Shader::setUniformBool(std::string_view name, bool value) co
   return utils::Result<void>();
 }
 
-utils::Result<void> Shader::setUniformTextureUnit(uint8_t unit, std::string_view name, uint32_t id) const {
+utils::Result<void> Shader::setTexture(uint8_t unit, std::string_view name, uint32_t id) const {
   CHECK_SHADER_INITIALIZED()
   glActiveTexture(GL_TEXTURE0 + static_cast<unsigned int>(unit));
   glBindTexture(GL_TEXTURE_2D, id);

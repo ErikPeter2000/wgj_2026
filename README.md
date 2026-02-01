@@ -2,6 +2,9 @@
 
 Procedural world test in C++.
 
+## TODO
+ - Post processing doesn't work.
+
 ## Class Diagram
 
 ```mermaid

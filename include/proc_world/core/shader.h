@@ -79,7 +79,7 @@ public:
   /// @param name Name of the uniform variable.
   /// @param id OpenGL texture ID.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformTextureUnit(uint8_t unit, std::string_view name, uint32_t id) const;
+  utils::Result<void> setTexture(uint8_t unit, std::string_view name, uint32_t id) const;
 
   /// @brief Gets the ID of the shader program.
   /// @return OpenGL shader program ID.
