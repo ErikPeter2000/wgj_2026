@@ -2,6 +2,7 @@
 
 #include <glad/glad.h>
 
+#include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/game_objects/game_object.h"
 #include "proc_world/core/graphics/graphics_factory.h"
 #include "proc_world/core/graphics/material.h"
@@ -14,6 +15,9 @@ const char *POST_PROCESS_VERTEX_SHADER_PATH = "assets/shaders/post_process.vert"
 const char *POST_PROCESS_FRAGMENT_SHADER_PATH = "assets/shaders/post_process.frag";
 const char *POST_PROCESS_COLOR_TEXTURE_NAME = "colorTexture";
 const char *POST_PROCESS_DEPTH_TEXTURE_NAME = "depthTexture";
+const char *MODEL_MATRIX_UNIFORM_NAME = "model";
+const char *VIEW_MATRIX_UNIFORM_NAME = "view";
+const char *PROJECTION_MATRIX_UNIFORM_NAME = "projection";
 
 using namespace proc_world;
 using namespace proc_world::graphics;
@@ -107,9 +111,18 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
     PROPAGATE_ERROR(graphics.preparePass(0, 0.1f, 0.1f, 0.1f, 1.0f));
   }
 
+  // Get camera component
+  if (!scene.camera) {
+    return utils::Result<void>("No camera found in the scene");
+  }
+  auto cameraComponent = scene.camera->getComponent<game_objects::Camera>();
+  if (!cameraComponent) {
+    return utils::Result<void>("Camera game object does not have a Camera component");
+  }
+
   // Render gameObjects
   for (auto &gameObject : scene.gameObjects) {
-    PROPAGATE_ERROR(drawGameObject(gameObject));
+    PROPAGATE_ERROR(drawGameObject(gameObject, *cameraComponent));
   }
 
   if (postProcessor.enabled) {
@@ -123,13 +136,19 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameObject) {
+utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameObject, game_objects::Camera &camera) {
+  // Get MeshRenderer component
+  auto meshRenderer = gameObject.getComponent<game_objects::MeshRenderer>();
+  if (!meshRenderer) {
+    return utils::Result<void>(); // No MeshRenderer component, nothing to draw
+  }
+
   // Retrieve mesh and material using handles
-  auto meshResult = meshStore.get(gameObject.mesh);
+  auto meshResult = meshStore.get(meshRenderer->mesh);
   PROPAGATE_ERROR(meshResult);
   auto mesh = meshResult.value();
 
-  auto materialResult = materialStore.get(gameObject.material);
+  auto materialResult = materialStore.get(meshRenderer->material);
   PROPAGATE_ERROR(materialResult);
   auto material = materialResult.value();
 
@@ -140,6 +159,14 @@ utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameO
 
   // Bind shader
   PROPAGATE_ERROR(shader->bind());
+
+  // Set render uniforms.
+  auto modelMatrix = gameObject.transform.getModelMatrix();
+  PROPAGATE_ERROR(shader->setUniform(MODEL_MATRIX_UNIFORM_NAME, modelMatrix));
+  auto viewMatrix = camera.getViewMatrix();
+  PROPAGATE_ERROR(shader->setUniform(VIEW_MATRIX_UNIFORM_NAME, viewMatrix));
+  auto projectionMatrix = camera.getProjectionMatrix();
+  PROPAGATE_ERROR(shader->setUniform(PROJECTION_MATRIX_UNIFORM_NAME, projectionMatrix));
 
   // Bind textures
   PROPAGATE_ERROR(bindMaterialTextures(*material, *shader));

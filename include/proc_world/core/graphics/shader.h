@@ -32,48 +32,54 @@ public:
   /// @return Result indicating success or failure of the bind operation.
   utils::Result<void> bind() const;
 
+  /// utils::Result<bool> hasUniform(std::string_view name) const;
+  /// @brief Checks if a uniform variable exists in the shader program.
+  /// @param name Name of the uniform variable.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<bool> hasUniform(std::string_view name) const;
+
   /// @brief Sets a uniform integer in the shader program.
   /// @param name Name of the uniform variable.
   /// @param value Integer value to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformInt(std::string_view name, int value) const;
+  utils::Result<void> setUniform(std::string_view name, int value) const;
 
   /// @brief Sets a uniform float in the shader program.
   /// @param name Name of the uniform variable.
   /// @param value Float value to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformFloat(std::string_view name, float value) const;
+  utils::Result<void> setUniform(std::string_view name, float value) const;
 
   /// @brief Sets a uniform 2D vector in the shader program.
   /// @param name Name of the uniform variable.
   /// @param vector GLM 2D vector to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformVec2(std::string_view name, const glm::vec2 &vector) const;
+  utils::Result<void> setUniform(std::string_view name, const glm::vec2 &vector) const;
 
   /// @brief Sets a uniform 3D vector in the shader program.
   /// @param name Name of the uniform variable.
   /// @param vector GLM 3D vector to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformVec3(std::string_view name, const glm::vec3 &vector) const;
+  utils::Result<void> setUniform(std::string_view name, const glm::vec3 &vector) const;
 
   /// @brief Sets a uniform 4D vector in the shader program.
   /// @param name Name of the uniform variable.
   /// @param vector GLM 4D vector to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformVec4(std::string_view name, const glm::vec4 &vector) const;
+  utils::Result<void> setUniform(std::string_view name, const glm::vec4 &vector) const;
 
   /// @brief Sets a uniform 4x4 matrix in the shader program.
   /// @param name Name of the uniform variable.
   /// @param matrix GLM 4x4 matrix to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformMat4(std::string_view name, const glm::mat4 &matrix) const;
+  utils::Result<void> setUniform(std::string_view name, const glm::mat4 &matrix) const;
 
   /// @brief Sets a texture unit uniform in the shader program.
   /// @brief Sets a boolean uniform in the shader program.
   /// @param name Name of the uniform variable.
   /// @param value Boolean value to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformBool(std::string_view name, bool value) const;
+  utils::Result<void> setUniform(std::string_view name, bool value) const;
 
   /// @param unit Texture unit index.
   /// @param name Name of the uniform variable.

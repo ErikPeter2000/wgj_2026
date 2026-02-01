@@ -1,5 +1,6 @@
 #pragma once
 
+#include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/game_objects/scene.h"
 #include "proc_world/core/graphics/graphics.h"
 #include "proc_world/core/graphics/material.h"
@@ -51,7 +52,7 @@ private:
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.
   /// @return Result indicating success or failure of the draw operation.
-  utils::Result<void> drawGameObject(game_objects::GameObject &gameObject);
+  utils::Result<void> drawGameObject(game_objects::GameObject &gameObject, game_objects::Camera &camera);
 
   /// @brief Draws the post-processed scene to the default framebuffer.
   /// @param postProcessor The post-processor containing the post-process material, mesh and frame buffer.

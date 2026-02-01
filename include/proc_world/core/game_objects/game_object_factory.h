@@ -1,0 +1,44 @@
+#pragma once
+
+#include <glm/glm.hpp>
+
+#include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/graphics/material.h"
+#include "proc_world/core/graphics/mesh.h"
+#include "proc_world/core/utils/handle.h"
+#include "proc_world/core/utils/result.h"
+
+namespace proc_world::game_objects {
+
+class GameObjectFactory {
+public:
+  /// @brief Creates an empty GameObject instance at the specified position.
+  /// @param position The position of the new GameObject.
+  /// @return A new GameObject instance.
+  static utils::Result<GameObject> createEmptyGameObject(glm::vec3 position);
+
+  /// @brief Creates a GameObject with a MeshRenderer component.
+  /// @param position The position of the new GameObject.
+  /// @param meshHandle Handle to the mesh to be rendered.
+  /// @param materialHandle Handle to the material used for rendering.
+  /// @return A new GameObject instance with a MeshRenderer component.
+  static utils::Result<GameObject> createMeshGameObject(glm::vec3 position,
+                                                        utils::Handle<graphics::Mesh> meshHandle,
+                                                        utils::Handle<graphics::Material> materialHandle);
+
+  /// @brief Creates a GameObject with a Camera component.
+  /// @param position The position of the new GameObject.
+  /// @param fov Field of view in degrees.
+  /// @param aspectRatio Aspect ratio of the camera.
+  /// @param nearPlane Near clipping plane distance.
+  /// @param farPlane Far clipping plane distance.
+  /// @return A new GameObject instance with a Camera component.
+  static utils::Result<GameObject> createCameraGameObject(glm::vec3 position,
+                                                          glm::vec3 forward,
+                                                          float fov,
+                                                          float aspectRatio,
+                                                          float nearPlane,
+                                                          float farPlane);
+};
+
+} // namespace proc_world::game_objects
