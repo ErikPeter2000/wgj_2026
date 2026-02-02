@@ -121,3 +121,19 @@ utils::Result<void> Shader::setTexture(uint8_t unit, std::string_view name, uint
   glBindTexture(GL_TEXTURE_2D, id);
   return setUniform(name, static_cast<int>(unit));
 }
+
+utils::Result<void> Shader::setUniformVec3Array(std::string_view name, const std::vector<glm::vec3> &vectors) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform3fv(location, static_cast<GLsizei>(vectors.size()), &vectors[0][0]);
+  return utils::Result<void>();
+}
+
+utils::Result<void> Shader::setUniformFloatArray(std::string_view name, const std::vector<float> &values) const {
+  CHECK_SHADER_INITIALIZED()
+  GLint location = glGetUniformLocation(programId, name.data());
+  CHECK_UNIFORM_LOCATION(location, name, this->name)
+  glUniform1fv(location, static_cast<GLsizei>(values.size()), values.data());
+  return utils::Result<void>();
+}

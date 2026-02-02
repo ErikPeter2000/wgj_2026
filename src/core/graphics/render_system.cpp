@@ -1,6 +1,7 @@
 #include "proc_world/core/graphics/render_system.h"
 
 #include <glad/glad.h>
+#include <variant>
 
 #include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/game_objects/game_object.h"
@@ -18,6 +19,12 @@ const char *POST_PROCESS_DEPTH_TEXTURE_NAME = "depthTexture";
 const char *MODEL_MATRIX_UNIFORM_NAME = "model";
 const char *VIEW_MATRIX_UNIFORM_NAME = "view";
 const char *PROJECTION_MATRIX_UNIFORM_NAME = "projection";
+const char *NUM_LIGHTS_UNIFORM_NAME = "numLights";
+const char *LIGHTS_POSITION_UNIFORM_NAME = "lights[0].position";
+const char *LIGHTS_COLOR_UNIFORM_NAME = "lights[0].color";
+const char *LIGHTS_INTENSITY_UNIFORM_NAME = "lights[0].intensity";
+const char *VIEW_POS_UNIFORM_NAME = "viewPos";
+const size_t MAX_LIGHTS = 16;
 
 using namespace proc_world;
 using namespace proc_world::graphics;
@@ -134,7 +141,7 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
 
   // Render gameObjects
   for (auto &gameObject : scene) {
-    PROPAGATE_ERROR(drawGameObject(*gameObject, *cameraGameObject));
+    PROPAGATE_ERROR(drawGameObject(*gameObject, *cameraGameObject, scene));
   }
 
   if (postProcessor.enabled) {
@@ -148,7 +155,7 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject &gameObject, const game_objects::GameObject &cameraGameObject) {
+utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene) {
   // Get MeshRenderer component
   auto meshRenderer = gameObject.getComponent<game_objects::MeshRenderer>();
   if (!meshRenderer) {
@@ -185,6 +192,17 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
   PROPAGATE_ERROR(shader->setUniform(VIEW_MATRIX_UNIFORM_NAME, viewMatrix));
   auto projectionMatrix = camera->getProjectionMatrix();
   PROPAGATE_ERROR(shader->setUniform(PROJECTION_MATRIX_UNIFORM_NAME, projectionMatrix));
+
+  // Bind lights to shader
+  PROPAGATE_ERROR(bindLightsToShader(*shader, scene, cameraGameObject));
+
+  // Set material uniforms
+  for (const auto& [name, value] : material->uniformValues) {
+    auto result = std::visit([&](const auto& v) -> utils::Result<void> {
+      return shader->setUniform(name, v);
+    }, value);
+    PROPAGATE_ERROR(result);
+  }
 
   // Bind textures
   PROPAGATE_ERROR(bindMaterialTextures(*material, *shader));
@@ -258,5 +276,44 @@ utils::Result<void> RenderSystem::bindMaterialTextures(const Material &material,
     auto texture = textureResult.value();
     PROPAGATE_ERROR(shader.setTexture(i, texture->name, texture->id));
   }
+  return utils::Result<void>();
+}
+
+utils::Result<void> RenderSystem::bindLightsToShader(const Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject) {
+  const auto &lightIndices = scene.getLights();
+  size_t numLights = std::min(lightIndices.size(), MAX_LIGHTS);
+
+  // Set number of lights
+  PROPAGATE_ERROR(shader.setUniform(NUM_LIGHTS_UNIFORM_NAME, static_cast<int>(numLights)));
+
+  // Set view position
+  auto cameraComponent = cameraGameObject.getComponent<game_objects::Camera>();
+  if (cameraComponent) {
+    PROPAGATE_ERROR(shader.setUniform(VIEW_POS_UNIFORM_NAME, cameraGameObject.transform.position));
+  }
+
+  for (size_t i = 0; i < numLights; ++i) {
+    // Get light game object
+      auto lightGameObjectResult = scene.getGameObjectConst(lightIndices[i]);
+    if (lightGameObjectResult.hasError()) {
+      return utils::Result<void>(lightGameObjectResult.error());
+    }
+
+    auto lightGameObject = lightGameObjectResult.value();
+    auto lightComponent = lightGameObject->getComponent<game_objects::Light>();
+
+    if (!lightComponent) {
+      return utils::Result<void>(std::format("GameObject at index {} does not have a Light component", lightIndices[i]));
+    }
+
+    std::string posUniformName = std::format("lights[{}].position", i);
+    std::string colorUniformName = std::format("lights[{}].color", i);
+    std::string intensityUniformName = std::format("lights[{}].intensity", i);
+
+    PROPAGATE_ERROR(shader.setUniform(posUniformName, lightGameObject->transform.position));
+    PROPAGATE_ERROR(shader.setUniform(colorUniformName, lightComponent->color));
+    PROPAGATE_ERROR(shader.setUniform(intensityUniformName, lightComponent->intensity));
+  }
+
   return utils::Result<void>();
 }

@@ -13,30 +13,52 @@ int main() {
 
   renderSystem.init(800, 600, "DevAppWindow", false).unwrap();
 
-  auto shader = graphics::ShaderFactory::createShaderFromFiles(
-                    "debug",
-                    "assets/shaders/debug.vert",
-                    "assets/shaders/debug.frag")
-                    .unwrap();
-  auto shaderHandle = renderSystem.shaderStore.add(std::move(shader));
+  // Use the new 'lit' shader
+  auto litShader = graphics::ShaderFactory::createShaderFromFiles(
+                       "lit",
+                       "assets/shaders/lit.vert",
+                       "assets/shaders/lit.frag")
+                       .unwrap();
+  auto litShaderHandle = renderSystem.shaderStore.add(std::move(litShader));
 
-  graphics::Material material = {
-      .shader = shaderHandle,
+  graphics::Material litMaterial = {
+      .shader = litShaderHandle,
       .textures = {},
-      .uniformValues = {},
+      .uniformValues = {
+          {"objectColor", glm::vec3(1.0f, 1.0f, 1.0f)},
+          {"ambientStrength", 0.2f},
+          {"diffuseStrength", 0.8f},
+          {"specularStrength", 0.5f},
+          {"shininess", 32.0f},
+      },
   };
-  auto materialHandle = renderSystem.materialStore.add(std::move(material));
+  auto litMaterialHandle = renderSystem.materialStore.add(std::move(litMaterial));
 
   auto mesh = graphics::MeshFactory::createCubeMesh().unwrap();
   auto meshHandle = renderSystem.meshStore.add(std::move(mesh));
 
   auto scene = game_objects::Scene();
+  // Cube using lit material
   auto gameObject = game_objects::GameObjectFactory::createMeshGameObject(
                         "Cube",
                         glm::vec3(0.0f, 0.0f, 0.0f),
                         meshHandle,
-                        materialHandle)
+                        litMaterialHandle)
                         .unwrap();
+
+  // Add two point lights
+  auto light1 = game_objects::GameObjectFactory::createLightGameObject(
+                    "Light1",
+                    glm::vec3(2.0f, 4.0f, 2.0f),
+                    glm::vec3(1.0f, 1.0f, 1.0f),
+                    1.0f)
+                    .unwrap();
+  auto light2 = game_objects::GameObjectFactory::createLightGameObject(
+                    "Light2",
+                    glm::vec3(-2.0f, 4.0f, -2.0f),
+                    glm::vec3(1.0f, 1.0f, 1.0f),
+                    1.0f)
+                    .unwrap();
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(
                           "MainCamera",
@@ -49,6 +71,8 @@ int main() {
                           .unwrap();
 
   scene.addGameObject(std::move(gameObject)).unwrap();
+  scene.addGameObject(std::move(light1)).unwrap();
+  scene.addGameObject(std::move(light2)).unwrap();
   auto cameraIndex = scene.addGameObject(std::move(cameraObject)).unwrap();
 
   while (!renderSystem.shouldClose()) {

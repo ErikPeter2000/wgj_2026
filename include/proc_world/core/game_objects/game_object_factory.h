@@ -44,6 +44,16 @@ public:
                                                           float aspectRatio,
                                                           float nearPlane,
                                                           float farPlane);
+
+  /// @brief Creates a GameObject with a Light component.
+  /// @param position The position of the new GameObject.
+  /// @param color Color of the light.
+  /// @param intensity Intensity of the light.
+  /// @return A new GameObject instance with a Light component.
+  static utils::Result<GameObject> createLightGameObject(std::string_view name,
+                                                         glm::vec3 position,
+                                                         glm::vec3 color,
+                                                         float intensity);
 };
 
 } // namespace proc_world::game_objects

@@ -55,8 +55,16 @@ private:
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.
   /// @param cameraGameObject The GameObject that owns the camera component.
+  /// @param scene The scene containing light sources.
   /// @return Result indicating success or failure of the draw operation.
-  utils::Result<void> drawGameObject(const game_objects::GameObject &gameObject, const game_objects::GameObject &cameraGameObject);
+  utils::Result<void> drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene);
+
+  /// @brief Binds light data to a shader for rendering.
+  /// @param shader The shader to bind light data to.
+  /// @param scene The scene containing light sources.
+  /// @param cameraGameObject The camera game object for view position.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> bindLightsToShader(const Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject);
 
   /// @brief Draws the post-processed scene to the default framebuffer.
   /// @param postProcessor The post-processor containing the post-process material, mesh and frame buffer.

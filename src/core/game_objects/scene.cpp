@@ -12,6 +12,13 @@ utils::Result<GameObject *> Scene::getGameObject(size_t index) {
   return utils::Result<GameObject *>(gameObjects[index].get());
 }
 
+ utils::Result<const GameObject *> Scene::getGameObjectConst(size_t index) const {
+  if (index >= gameObjects.size()) {
+    return utils::Result<const GameObject *>(std::format("GameObject index {} out of bounds (size: {})", index, gameObjects.size()));
+  }
+  return utils::Result<const GameObject *>(gameObjects[index].get());
+}
+
 utils::Result<size_t> Scene::addGameObject(GameObject &&gameObject) {
   return processNewGameObject(std::move(gameObject));
 }

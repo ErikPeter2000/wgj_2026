@@ -48,3 +48,15 @@ utils::Result<GameObject> GameObjectFactory::createCameraGameObject(
 
   return gameObject;
 }
+
+utils::Result<GameObject> GameObjectFactory::createLightGameObject(
+    std::string_view name,
+    glm::vec3 position,
+    glm::vec3 color,
+    float intensity) {
+  GameObject gameObject(name);
+  gameObject.transform.position = position;
+  PROPAGATE_ERROR(gameObject.addComponent<Light>(color, intensity));
+
+  return gameObject;
+}

@@ -79,6 +79,11 @@ class Light : public Component {
 public:
   glm::vec3 color; ///< Color of the light.
   float intensity; ///< Intensity of the light.
+
+  /// @brief Constructs a Light with specified color and intensity.
+  /// @param color Color of the light.
+  /// @param intensity Intensity of the light.
+  Light(const glm::vec3 &color, float intensity) : color(color), intensity(intensity) {}
 };
 
 } // namespace proc_world::game_objects

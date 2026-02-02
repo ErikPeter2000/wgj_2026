@@ -20,6 +20,11 @@ public:
   /// @return Result containing a pointer to the game object or an error message.
   utils::Result<GameObject *> getGameObject(size_t index);
 
+    /// @brief Gets a const reference to a game object by its handle.
+    /// @param index The handle of the game object to retrieve.
+    /// @return Result containing a const pointer to the game object or an error message.
+    utils::Result<const GameObject *> getGameObjectConst(size_t index) const;
+
   /// @brief Adds a game object to the scene.
   /// @param gameObject The game object to add.
   /// @return Result containing the handle of the added game object or an error message.
@@ -45,6 +50,10 @@ public:
   /// @brief Returns a constant iterator to the end of the game objects.
   /// @return Iterator to the end of the game objects.
   std::vector<std::unique_ptr<GameObject>>::const_iterator end() const { return gameObjects.cend(); }
+
+  /// @brief Gets the list of light indices in the scene.
+  /// @return Constant reference to the vector of light game object indices.
+  inline const std::vector<size_t> &getLights() const { return lights; }
 
 private:
   std::vector<std::unique_ptr<GameObject>> gameObjects; ///< List of game objects in the scene.

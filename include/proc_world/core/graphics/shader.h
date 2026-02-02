@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "proc_world/core/utils/result.h"
 
@@ -89,6 +90,18 @@ public:
   /// @param id OpenGL texture ID.
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setTexture(uint8_t unit, std::string_view name, uint32_t id) const;
+
+  /// @brief Sets a uniform array of 3D vectors in the shader program.
+  /// @param name Name of the uniform array variable.
+  /// @param vectors Vector of GLM 3D vectors to set.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUniformVec3Array(std::string_view name, const std::vector<glm::vec3> &vectors) const;
+
+  /// @brief Sets a uniform array of floats in the shader program.
+  /// @param name Name of the uniform array variable.
+  /// @param values Vector of float values to set.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUniformFloatArray(std::string_view name, const std::vector<float> &values) const;
 
   /// @brief Gets the ID of the shader program.
   /// @return OpenGL shader program ID.
