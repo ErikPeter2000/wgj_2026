@@ -26,7 +26,8 @@ Mesh::Mesh(Mesh &&other) noexcept
       vertexAttributes(std::move(other.vertexAttributes)),
       vertexData(std::move(other.vertexData)),
       floatsPerVertex(other.floatsPerVertex),
-      vertexCount(other.vertexCount) {
+      vertexCount(other.vertexCount),
+      indices(std::move(other.indices)) {
   other.vao = 0;
   other.vbo = 0;
   other.ebo = 0;
@@ -52,6 +53,7 @@ Mesh &Mesh::operator=(Mesh &&other) noexcept {
     vertexData = std::move(other.vertexData);
     floatsPerVertex = other.floatsPerVertex;
     vertexCount = other.vertexCount;
+    indices = std::move(other.indices);
 
     other.vao = 0;
     other.vbo = 0;

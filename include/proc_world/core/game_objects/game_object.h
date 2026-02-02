@@ -38,7 +38,15 @@ public:
 /// @brief Represents a game object with associated mesh and material.
 class GameObject {
 public:
+  /// @brief Default constructor.
+  GameObject() : transform{}, name{}, components{} {}
+
+  /// @brief Constructor with name initialization.
+  /// @param name Name of the game object.
+  explicit GameObject(const std::string &name) : transform{}, name{name}, components{} {}
+
   Transform transform; ///< Transform of the game object.
+  std::string name;    ///< Name of the game object.
 
   /// @brief Retrieves a component of the specified type T from the game object.
   /// @tparam T Type of the component to retrieve.
@@ -60,7 +68,7 @@ public:
   /// @return Reference to the newly added component.
   template <ComponentType T, typename... Args>
   T &addComponent(Args &&...args) {
-    auto component = std::make_unique<T>(*this, std::forward<Args>(args)...);
+    auto component = std::make_unique<T>(std::forward<Args>(args)...);
     T &ptr = *component;
     components.emplace_back(std::move(component));
     return ptr;

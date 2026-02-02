@@ -18,11 +18,8 @@ public:
   virtual ~Component() = default;
 
 protected:
-  /// @brief Constructs a Component associated with a specific GameObject.
-  /// @param owner Reference to the owning GameObject.
-  explicit Component(GameObject &owner) : owner(owner) {}
-
-  GameObject &owner; ///< Reference to the owning GameObject.
+  /// @brief Default constructor for components.
+  explicit Component() = default;
 };
 
 /// @class MeshRenderer
@@ -35,10 +32,9 @@ public:
   /// @brief Constructs a MeshRenderer with optional mesh and material handles.
   /// @param meshHandle Handle to the mesh (default is an invalid handle).
   /// @param materialHandle Handle to the material (default is an invalid handle).
-  MeshRenderer(GameObject &owner,
-               utils::Handle<graphics::Mesh> meshHandle = {},
+  MeshRenderer(utils::Handle<graphics::Mesh> meshHandle = {},
                utils::Handle<graphics::Material> materialHandle = {})
-      : Component(owner), mesh(meshHandle), material(materialHandle) {}
+      : mesh(meshHandle), material(materialHandle) {}
 };
 
 /// @class Camera
@@ -55,12 +51,11 @@ public:
   /// @param aspectRatio Aspect ratio of the camera.
   /// @param nearPlane Near clipping plane distance.
   /// @param farPlane Far clipping plane distance.
-  Camera(GameObject &owner,
-         float fov,
+  Camera(float fov,
          float aspectRatio,
          float nearPlane,
          float farPlane)
-      : Component(owner), fov(fov), aspectRatio(aspectRatio), nearPlane(nearPlane), farPlane(farPlane) {}
+      : fov(fov), aspectRatio(aspectRatio), nearPlane(nearPlane), farPlane(farPlane) {}
 
   /// @brief Computes the projection matrix for the camera.
   /// @return The projection matrix as a glm::mat4.
@@ -68,13 +63,12 @@ public:
     return glm::perspective(glm::radians(fov), aspectRatio, nearPlane, farPlane);
   }
 
-  /// @brief Computes the view matrix for the camera based on its transform.
-  /// @param transform The transform of the camera.
+  /// @brief Computes the view matrix for the camera based on the provided transform.
+  /// @param transform The transform of the camera GameObject.
   /// @return The view matrix as a glm::mat4.
-  inline glm::mat4 getViewMatrix() const {
-    glm::mat4 view = glm::mat4(1.0f);
-    view = glm::translate(view, -owner.transform.position);
-    view = view * glm::mat4_cast(glm::conjugate(owner.transform.rotation));
+  inline glm::mat4 getViewMatrix(const Transform &transform) const {
+    glm::mat4 view = glm::mat4_cast(glm::conjugate(transform.rotation));
+    view = glm::translate(view, -transform.position);
     return view;
   }
 };

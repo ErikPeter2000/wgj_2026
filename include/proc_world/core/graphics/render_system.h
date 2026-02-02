@@ -21,6 +21,9 @@ public:
   utils::ResourceStore<Material> materialStore;   ///< Material store.
   utils::ResourceStore<graphics::Mesh> meshStore; ///< Mesh store.
 
+  /// @brief Destructor - cleans up GL resources while context is still active.
+  ~RenderSystem();
+
   /// @brief Initializes the graphics system.
   /// @param width Width of the window.
   /// @param height Height of the window.
@@ -51,8 +54,9 @@ private:
 
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.
+  /// @param cameraGameObject The GameObject that owns the camera component.
   /// @return Result indicating success or failure of the draw operation.
-  utils::Result<void> drawGameObject(game_objects::GameObject &gameObject, game_objects::Camera &camera);
+  utils::Result<void> drawGameObject(game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject);
 
   /// @brief Draws the post-processed scene to the default framebuffer.
   /// @param postProcessor The post-processor containing the post-process material, mesh and frame buffer.

@@ -28,7 +28,7 @@ class Mesh {
 
 public:
   /// @brief Constructor.
-  Mesh() : indexed(false), vao(0), vbo(0), floatsPerVertex(0), vertexCount(0) {};
+  Mesh() : indexed(false), vao(0), vbo(0), ebo(0), floatsPerVertex(0), vertexCount(0), vertexData{}, vertexAttributes{}, indices{} {}
 
   /// @brief Destructor.
   ~Mesh();

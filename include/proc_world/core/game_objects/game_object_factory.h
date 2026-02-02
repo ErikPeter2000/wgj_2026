@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <string_view>
 
 #include "proc_world/core/game_objects/game_object.h"
 #include "proc_world/core/graphics/material.h"
@@ -22,7 +23,8 @@ public:
   /// @param meshHandle Handle to the mesh to be rendered.
   /// @param materialHandle Handle to the material used for rendering.
   /// @return A new GameObject instance with a MeshRenderer component.
-  static utils::Result<GameObject> createMeshGameObject(glm::vec3 position,
+  static utils::Result<GameObject> createMeshGameObject(std::string_view name,
+                                                        glm::vec3 position,
                                                         utils::Handle<graphics::Mesh> meshHandle,
                                                         utils::Handle<graphics::Material> materialHandle);
 
@@ -33,7 +35,8 @@ public:
   /// @param nearPlane Near clipping plane distance.
   /// @param farPlane Far clipping plane distance.
   /// @return A new GameObject instance with a Camera component.
-  static utils::Result<GameObject> createCameraGameObject(glm::vec3 position,
+  static utils::Result<GameObject> createCameraGameObject(std::string_view name,
+                                                          glm::vec3 position,
                                                           glm::vec3 forward,
                                                           float fov,
                                                           float aspectRatio,

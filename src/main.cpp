@@ -9,7 +9,7 @@ using namespace proc_world;
 int main() {
   graphics::RenderSystem renderSystem;
 
-  renderSystem.init(800, 600, "DevAppWindow", true).unwrap();
+  renderSystem.init(800, 600, "DevAppWindow", false).unwrap();
 
   auto shader = graphics::ShaderFactory::createShaderFromFiles(
                     "debug",
@@ -30,14 +30,16 @@ int main() {
 
   auto scene = game_objects::Scene();
   auto gameObject = game_objects::GameObjectFactory::createMeshGameObject(
+                        "Cube",
                         glm::vec3(0.0f, 0.0f, 0.0f),
                         meshHandle,
                         materialHandle)
                         .unwrap();
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(
-                          glm::vec3(0.0f, 0.0f, 5.0f),
-                          glm::vec3(0.0f, 0.0f, -1.0f),
+                          "MainCamera",
+                          glm::vec3(2.0f, 2.0f, 2.0f),
+                          glm::vec3(-1.0f, -1.0f, -1.0f),
                           60.0f,
                           800.0f / 600.0f,
                           0.1f,
@@ -46,7 +48,7 @@ int main() {
 
   scene.gameObjects.push_back(std::move(gameObject));
   scene.gameObjects.push_back(std::move(cameraObject));
-  scene.camera = &scene.gameObjects.back();
+  scene.setCameraIndex(scene.gameObjects.size() - 1).unwrap();
 
   while (!renderSystem.shouldClose()) {
     renderSystem.framePass(scene).unwrap();

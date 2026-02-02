@@ -13,6 +13,9 @@ namespace proc_world::graphics {
 /// @brief Represents an OpenGL shader program.
 class Shader {
 public:
+  /// @brief Default constructor.
+  Shader() : programId(0), name("") {}
+
   /// @brief Constructor.
   Shader(uint32_t id, std::string_view name) : programId(id), name(name) {}
 

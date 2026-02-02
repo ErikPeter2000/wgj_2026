@@ -22,6 +22,22 @@ const char *PROJECTION_MATRIX_UNIFORM_NAME = "projection";
 using namespace proc_world;
 using namespace proc_world::graphics;
 
+RenderSystem::~RenderSystem() {
+  // Invalidate post-processor before clearing stores
+  // This ensures its material and mesh handles don't dangle
+  if (postProcessor.enabled && postProcessor.postProcessFbo != 0) {
+    glDeleteFramebuffers(1, &postProcessor.postProcessFbo);
+  }
+  postProcessor.enabled = false;
+
+  // Clear all stores while the GL context is still active.
+  // Order matters: clear dependent resources first
+  meshStore = utils::ResourceStore<graphics::Mesh>(); // Meshes don't depend on anything
+  materialStore = utils::ResourceStore<Material>();   // Materials depend on shaders and textures
+  shaderStore = utils::ResourceStore<Shader>();       // Shaders can be cleared after materials
+  textureStore = utils::ResourceStore<Texture>();     // Textures can be cleared after materials
+}
+
 utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::string_view title, bool postProcess) {
   if (postProcess) {
     auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
@@ -112,17 +128,13 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   }
 
   // Get camera component
-  if (!scene.camera) {
-    return utils::Result<void>("No camera found in the scene");
-  }
-  auto cameraComponent = scene.camera->getComponent<game_objects::Camera>();
-  if (!cameraComponent) {
-    return utils::Result<void>("Camera game object does not have a Camera component");
-  }
+  auto cameraResult = scene.getCamera();
+  PROPAGATE_ERROR(cameraResult);
+  auto cameraGameObject = cameraResult.value();
 
   // Render gameObjects
   for (auto &gameObject : scene.gameObjects) {
-    PROPAGATE_ERROR(drawGameObject(gameObject, *cameraComponent));
+    PROPAGATE_ERROR(drawGameObject(gameObject, *cameraGameObject));
   }
 
   if (postProcessor.enabled) {
@@ -136,11 +148,17 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameObject, game_objects::Camera &camera) {
+utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject) {
   // Get MeshRenderer component
   auto meshRenderer = gameObject.getComponent<game_objects::MeshRenderer>();
   if (!meshRenderer) {
     return utils::Result<void>(); // No MeshRenderer component, nothing to draw
+  }
+
+  // Get Camera component
+  auto camera = cameraGameObject.getComponent<game_objects::Camera>();
+  if (!camera) {
+    return utils::Result<void>(std::format("Camera component not found on camera game object '{}'", cameraGameObject.name));
   }
 
   // Retrieve mesh and material using handles
@@ -163,9 +181,9 @@ utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameO
   // Set render uniforms.
   auto modelMatrix = gameObject.transform.getModelMatrix();
   PROPAGATE_ERROR(shader->setUniform(MODEL_MATRIX_UNIFORM_NAME, modelMatrix));
-  auto viewMatrix = camera.getViewMatrix();
+  auto viewMatrix = camera->getViewMatrix(cameraGameObject.transform);
   PROPAGATE_ERROR(shader->setUniform(VIEW_MATRIX_UNIFORM_NAME, viewMatrix));
-  auto projectionMatrix = camera.getProjectionMatrix();
+  auto projectionMatrix = camera->getProjectionMatrix();
   PROPAGATE_ERROR(shader->setUniform(PROJECTION_MATRIX_UNIFORM_NAME, projectionMatrix));
 
   // Bind textures
