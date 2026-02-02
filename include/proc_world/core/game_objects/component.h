@@ -4,7 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/transform.h"
 #include "proc_world/core/graphics/material.h"
 #include "proc_world/core/graphics/mesh.h"
 #include "proc_world/core/utils/handle.h"

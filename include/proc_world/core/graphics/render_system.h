@@ -1,12 +1,12 @@
 #pragma once
 
-#include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/game_objects/scene.h"
 #include "proc_world/core/graphics/graphics.h"
 #include "proc_world/core/graphics/material.h"
 #include "proc_world/core/graphics/post_processor.h"
 #include "proc_world/core/graphics/shader.h"
 #include "proc_world/core/graphics/texture.h"
+#include "proc_world/core/input/input_handler.h"
 #include "proc_world/core/utils/resource_store.h"
 #include "proc_world/core/utils/result.h"
 
@@ -16,10 +16,11 @@ namespace proc_world::graphics {
 /// @brief Manages the overall rendering system, including resource stores.
 class RenderSystem {
 public:
-  utils::ResourceStore<Texture> textureStore;     ///< Texture store.
-  utils::ResourceStore<Shader> shaderStore;       ///< Shader program store.
-  utils::ResourceStore<Material> materialStore;   ///< Material store.
-  utils::ResourceStore<graphics::Mesh> meshStore; ///< Mesh store.
+  utils::ResourceStore<Texture> textureStore;                       ///< Texture store.
+  utils::ResourceStore<Shader> shaderStore;                         ///< Shader program store.
+  utils::ResourceStore<Material> materialStore;                     ///< Material store.
+  utils::ResourceStore<graphics::Mesh> meshStore;                   ///< Mesh store.
+  std::optional<std::unique_ptr<input::InputHandler>> inputHandler; ///< Input handler.
 
   /// @brief Destructor - cleans up GL resources while context is still active.
   ~RenderSystem();
@@ -30,6 +31,10 @@ public:
   /// @param title Title of the window.
   /// @return Result indicating success or failure of the initialization.
   utils::Result<void> init(uint32_t width, uint32_t height, std::string_view title, bool postProcess = false);
+
+  /// @brief Sets the input handler for processing input events.
+  /// @param handler The input handler to set.
+  void setInputHandler(input::InputHandler &&handler);
 
   /// @brief Performs a full frame pass.
   ///
@@ -51,6 +56,8 @@ public:
 private:
   Graphics graphics;           ///< Graphics context.
   PostProcessor postProcessor; ///< Post-processing system.
+  float lastTime = 0.0f;       ///< Time of the last frame.
+  float deltaTime = 0.0f;      ///< Time difference between the last two frames.
 
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.

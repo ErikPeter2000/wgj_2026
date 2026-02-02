@@ -1,11 +1,13 @@
 #pragma once
 
+#include "proc_world/core/input/input_handler.h"
 #ifndef GLAD_GL_H
 #include <glad/glad.h>
 
 #include <GLFW/glfw3.h>
 #endif
 
+#include <glm/glm.hpp>
 #include <memory>
 #include <utility>
 
@@ -20,7 +22,7 @@ public:
   friend class GraphicsFactory; ///< Framebuffer object for post-processing.
 
   /// @brief Constructor.
-  Graphics() : windowPtr(nullptr, glfwDestroyWindow), windowSize({0, 0}), windowTitle("") {};
+  Graphics() : windowPtr(nullptr, glfwDestroyWindow), windowSize({0, 0}), windowTitle(""), lastMousePos(0) {};
 
   /// @brief Destructor.
   ~Graphics();
@@ -50,7 +52,7 @@ public:
 
   /// @brief Processes input events.
   /// @return Result indicating success or failure of the input processing operation.
-  utils::Result<void> processInput();
+  utils::Result<void> processInput(input::InputResponse &response);
 
   /// @brief Gets the window title.
   /// @return The window title as a string view.
@@ -74,6 +76,10 @@ public:
   /// @return The height of the window.
   inline int getHeight() const noexcept { return windowSize.second; }
 
+  /// @brief Gets the current time in seconds since GLFW was initialized.
+  /// @return The current time in seconds.
+  inline float getTime() const noexcept { return static_cast<float>(glfwGetTime()); }
+
   Graphics(const Graphics &) = delete;            ///< Disable copy constructor.
   Graphics &operator=(const Graphics &) = delete; ///< Disable copy assignment operator.
 
@@ -81,6 +87,7 @@ private:
   std::unique_ptr<GLFWwindow, decltype(&glfwDestroyWindow)> windowPtr; ///< Pointer to the GLFW window.
   std::pair<int, int> windowSize;                                      ///< Current window width and height.
   std::string windowTitle;                                             ///< Window title.
+  glm::dvec2 lastMousePos;                                             ///< Last mouse position.
 };
 
 } // namespace proc_world::graphics

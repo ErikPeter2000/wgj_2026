@@ -36,6 +36,7 @@ utils::Result<Graphics> GraphicsFactory::createGraphics(uint32_t width, uint32_t
 
   graphics.windowSize = {width, height};
   graphics.windowTitle = title;
+  glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
   // Initialize GLAD
   if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {

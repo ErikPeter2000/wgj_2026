@@ -46,6 +46,8 @@ RenderSystem::~RenderSystem() {
 }
 
 utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::string_view title, bool postProcess) {
+
+  // Initialize graphics
   if (postProcess) {
     auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
     if (graphicsResult.hasError()) {
@@ -105,9 +107,6 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
     postProcessor.postProcessFbo = postProcessFbo;
     postProcessor.postProcessMaterial = postProcessMaterial;
     postProcessor.postProcessMesh = postProcessMesh;
-
-    // Enable post-processing in graphics
-    return utils::Result<void>();
   } else {
     auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
     if (graphicsResult.hasError()) {
@@ -115,23 +114,37 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
     }
 
     graphics = std::move(graphicsResult.value());
-    return utils::Result<void>();
   }
+
+  return utils::Result<void>();
+}
+
+void RenderSystem::setInputHandler(input::InputHandler &&handler) {
+  inputHandler = std::make_unique<input::InputHandler>(std::move(handler));
 }
 
 utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
+  // Update time
+  float currentTime = graphics.getTime();
+  deltaTime = currentTime - lastTime;
+  lastTime = currentTime;
+
   // Poll events
   PROPAGATE_ERROR(graphics.pollEvents());
 
   // Process input
-  PROPAGATE_ERROR(graphics.processInput());
+  if (inputHandler) {
+    input::InputResponse inputResponse;
+    PROPAGATE_ERROR(graphics.processInput(inputResponse));
+    (*inputHandler)->update(deltaTime, inputResponse);
 
-  if (postProcessor.enabled) {
-    // Prepare post-process FBO
-    PROPAGATE_ERROR(graphics.preparePass(postProcessor.postProcessFbo, 0.1f, 0.1f, 0.1f, 1.0f));
-  } else {
-    // Prepare default framebuffer
-    PROPAGATE_ERROR(graphics.preparePass(0, 0.1f, 0.1f, 0.1f, 1.0f));
+    if (postProcessor.enabled) {
+      // Prepare post-process FBO
+      PROPAGATE_ERROR(graphics.preparePass(postProcessor.postProcessFbo, 0.1f, 0.1f, 0.1f, 1.0f));
+    } else {
+      // Prepare default framebuffer
+      PROPAGATE_ERROR(graphics.preparePass(0, 0.1f, 0.1f, 0.1f, 1.0f));
+    }
   }
 
   // Get camera component
@@ -197,10 +210,11 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
   PROPAGATE_ERROR(bindLightsToShader(*shader, scene, cameraGameObject));
 
   // Set material uniforms
-  for (const auto& [name, value] : material->uniformValues) {
-    auto result = std::visit([&](const auto& v) -> utils::Result<void> {
+  for (const auto &[name, value] : material->uniformValues) {
+    auto result = std::visit([&](const auto &v) -> utils::Result<void> {
       return shader->setUniform(name, v);
-    }, value);
+    },
+                             value);
     PROPAGATE_ERROR(result);
   }
 
@@ -294,7 +308,7 @@ utils::Result<void> RenderSystem::bindLightsToShader(const Shader &shader, game_
 
   for (size_t i = 0; i < numLights; ++i) {
     // Get light game object
-      auto lightGameObjectResult = scene.getGameObjectConst(lightIndices[i]);
+    auto lightGameObjectResult = scene.getGameObjectConst(lightIndices[i]);
     if (lightGameObjectResult.hasError()) {
       return utils::Result<void>(lightGameObjectResult.error());
     }

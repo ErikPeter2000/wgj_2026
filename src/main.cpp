@@ -5,6 +5,7 @@
 #include "proc_world/core/graphics/mesh_factory.h"
 #include "proc_world/core/graphics/render_system.h"
 #include "proc_world/core/graphics/shader_factory.h"
+#include "proc_world/core/input/input_handler_factory.h"
 
 using namespace proc_world;
 
@@ -12,6 +13,9 @@ int main() {
   graphics::RenderSystem renderSystem;
 
   renderSystem.init(800, 600, "DevAppWindow", false).unwrap();
+
+  input::InputHandler inputHandler = input::InputHandlerFactory::createDefaultInputHandler();
+  renderSystem.setInputHandler(std::move(inputHandler));
 
   // Use the new 'lit' shader
   auto litShader = graphics::ShaderFactory::createShaderFromFiles(
@@ -77,6 +81,29 @@ int main() {
 
   while (!renderSystem.shouldClose()) {
     renderSystem.framePass(scene).unwrap();
+
+    // Update camera rotation based on look inputs
+    auto camera = scene.getGameObject(cameraIndex).unwrap();
+    auto inputHandler = renderSystem.inputHandler->get();
+
+    float sensitivity = 2.0f;
+    float yaw = inputHandler->getAxisRaw("LookHorizontal").unwrap() * sensitivity;
+    float pitch = inputHandler->getAxisRaw("LookVertical").unwrap() * sensitivity;
+
+    // Apply yaw rotation around world up axis
+    glm::quat yawRotation = glm::angleAxis(glm::radians(yaw), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), glm::vec3(1.0f, 0.0f, 0.0f));
+    camera->transform.rotation = yawRotation * camera->transform.rotation * pitchRotation;
+
+    float moveSpeed = 0.05f;
+    float vertical = inputHandler->getAxisRaw("Vertical").unwrap();
+    float horizontal = inputHandler->getAxisRaw("Horizontal").unwrap();
+    float updown = inputHandler->getAxisRaw("UpDown").unwrap();
+    glm::vec3 forward = camera->transform.forward();
+    glm::vec3 right = camera->transform.right();
+    camera->transform.position += forward * vertical * moveSpeed;
+    camera->transform.position += right * horizontal * moveSpeed;
+    camera->transform.position += glm::vec3(0.0f, 1.0f, 0.0f) * updown * moveSpeed;
   }
 
   return 0;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "proc_world/core/game_objects/component.h"
+#include "proc_world/core/game_objects/transform.h"
 #include "proc_world/core/utils/result.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -9,31 +11,10 @@
 
 namespace proc_world::game_objects {
 
-class Component; // Forward declaration
-
 /// @concept ComponentType
 /// @brief Concept to ensure a type is derived from Component.
 template <typename T>
 concept ComponentType = std::derived_from<T, Component>;
-
-/// @class Transform
-/// @brief Represents the position, rotation, and scale of a game object.
-class Transform {
-public:
-  glm::vec3 position{0.0f, 0.0f, 0.0f};       ///< Position of the object in 3D space.
-  glm::quat rotation{1.0f, 0.0f, 0.0f, 0.0f}; ///< Rotation of the object as a quaternion (w, x, y, z).
-  glm::vec3 scale{1.0f, 1.0f, 1.0f};          ///< Scale of the object along each axis.
-
-  /// @brief Computes the model matrix based on position, rotation, and scale.
-  /// @return The model matrix as a glm::mat4.
-  glm::mat4 getModelMatrix() const {
-    glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(model, position);
-    model = model * glm::mat4_cast(rotation);
-    model = glm::scale(model, scale);
-    return model;
-  }
-};
 
 /// @struct GameObject
 /// @brief Represents a game object with associated mesh and material.

@@ -1,7 +1,6 @@
 #include "proc_world/core/graphics/graphics.h"
 
-#include <glad/glad.h>
-
+#include "proc_world/core/graphics/input_mappings.h"
 
 using namespace proc_world;
 using namespace proc_world::graphics;
@@ -17,13 +16,15 @@ Graphics::~Graphics() {
 Graphics::Graphics(Graphics &&other) noexcept
     : windowPtr(std::move(other.windowPtr)),
       windowSize(other.windowSize),
-      windowTitle(std::move(other.windowTitle)) {}
+      windowTitle(std::move(other.windowTitle)),
+      lastMousePos(other.lastMousePos) {}
 
 Graphics &Graphics::operator=(Graphics &&other) noexcept {
   if (this != &other) {
     windowPtr = std::move(other.windowPtr);
     windowSize = other.windowSize;
     windowTitle = std::move(other.windowTitle);
+    lastMousePos = other.lastMousePos;
   }
   return *this;
 }
@@ -48,14 +49,49 @@ utils::Result<void> Graphics::pollEvents() {
   return utils::Result<void>();
 }
 
-utils::Result<void> Graphics::processInput() {
+utils::Result<void> Graphics::processInput(input::InputResponse &response) {
   if (!windowPtr) {
     return utils::Result<void>("Window pointer is null");
   }
 
+  response.pressed.clear();
+  response.released.clear();
+  response.mouseDeltaX = 0.0f;
+  response.mouseDeltaY = 0.0f;
+
   if (glfwGetKey(windowPtr.get(), GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(windowPtr.get(), true);
   }
+
+  // Process keyboard input
+  for (size_t k = static_cast<size_t>(input::KEY_FIRST); k <= static_cast<size_t>(input::KEY_LAST); ++k) {
+    input::KEY key = static_cast<input::KEY>(k);
+    int state = glfwGetKey(windowPtr.get(), keyToGlfw(key));
+    if (state == GLFW_PRESS) {
+      response.pressed.push_back(key);
+    } else if (state == GLFW_RELEASE) {
+      response.released.push_back(key);
+    }
+  }
+
+  // Process mouse button input
+  for (size_t b = static_cast<size_t>(input::MOUSE_BUTTON_FIRST); b <= static_cast<size_t>(input::MOUSE_BUTTON_LAST); ++b) {
+    input::MOUSE_BUTTON button = static_cast<input::MOUSE_BUTTON>(b);
+    int state = glfwGetMouseButton(windowPtr.get(), mouseButtonToGlfw(button));
+    if (state == GLFW_PRESS) {
+      response.pressed.push_back(button);
+    } else if (state == GLFW_RELEASE) {
+      response.released.push_back(button);
+    }
+  }
+
+  // Process mouse movement
+  glm::dvec2 currentMousePos;
+  glfwGetCursorPos(windowPtr.get(), &currentMousePos.x, &currentMousePos.y);
+  glm::dvec2 mouseDelta = currentMousePos - lastMousePos;
+  response.mouseDeltaX = static_cast<float>(mouseDelta.x);
+  response.mouseDeltaY = static_cast<float>(mouseDelta.y);
+  lastMousePos = currentMousePos;
 
   return utils::Result<void>();
 }
