@@ -128,13 +128,13 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   }
 
   // Get camera component
-  auto cameraResult = scene.getCamera();
-  PROPAGATE_ERROR(cameraResult);
+  auto cameraResult = scene.getActiveCamera();
+  PROPAGATE_ERROR_REF(cameraResult);
   auto cameraGameObject = cameraResult.value();
 
   // Render gameObjects
-  for (auto &gameObject : scene.gameObjects) {
-    PROPAGATE_ERROR(drawGameObject(gameObject, *cameraGameObject));
+  for (auto &gameObject : scene) {
+    PROPAGATE_ERROR(drawGameObject(*gameObject, *cameraGameObject));
   }
 
   if (postProcessor.enabled) {
@@ -148,7 +148,7 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::drawGameObject(game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject) {
+utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject &gameObject, const game_objects::GameObject &cameraGameObject) {
   // Get MeshRenderer component
   auto meshRenderer = gameObject.getComponent<game_objects::MeshRenderer>();
   if (!meshRenderer) {

@@ -11,12 +11,14 @@
 
 namespace proc_world::game_objects {
 
+/// @class GameObjectFactory
+/// @brief Factory class for creating GameObject instances with various components.
 class GameObjectFactory {
 public:
   /// @brief Creates an empty GameObject instance at the specified position.
   /// @param position The position of the new GameObject.
   /// @return A new GameObject instance.
-  static utils::Result<GameObject> createEmptyGameObject(glm::vec3 position);
+  static utils::Result<GameObject> createEmptyGameObject(std::string_view name, glm::vec3 position);
 
   /// @brief Creates a GameObject with a MeshRenderer component.
   /// @param position The position of the new GameObject.

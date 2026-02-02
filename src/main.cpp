@@ -1,3 +1,5 @@
+#include <stdint.h>
+
 #include "proc_world/core/game_objects/game_object_factory.h"
 #include "proc_world/core/game_objects/scene.h"
 #include "proc_world/core/graphics/mesh_factory.h"
@@ -46,9 +48,8 @@ int main() {
                           100.0f)
                           .unwrap();
 
-  scene.gameObjects.push_back(std::move(gameObject));
-  scene.gameObjects.push_back(std::move(cameraObject));
-  scene.setCameraIndex(scene.gameObjects.size() - 1).unwrap();
+  scene.addGameObject(std::move(gameObject)).unwrap();
+  auto cameraIndex = scene.addGameObject(std::move(cameraObject)).unwrap();
 
   while (!renderSystem.shouldClose()) {
     renderSystem.framePass(scene).unwrap();

@@ -7,8 +7,8 @@
 using namespace proc_world;
 using namespace proc_world::game_objects;
 
-utils::Result<GameObject> GameObjectFactory::createEmptyGameObject(glm::vec3 position) {
-  GameObject gameObject;
+utils::Result<GameObject> GameObjectFactory::createEmptyGameObject(std::string_view name, glm::vec3 position) {
+  GameObject gameObject(name);
   gameObject.transform.position = position;
   return gameObject;
 }
@@ -18,9 +18,10 @@ utils::Result<GameObject> GameObjectFactory::createMeshGameObject(
     glm::vec3 position,
     utils::Handle<graphics::Mesh> meshHandle,
     utils::Handle<graphics::Material> materialHandle) {
-  GameObject gameObject((std::string(name)));
+  GameObject gameObject(name);
   gameObject.transform.position = position;
-  gameObject.addComponent<MeshRenderer>(meshHandle, materialHandle);
+  PROPAGATE_ERROR(gameObject.addComponent<MeshRenderer>(meshHandle, materialHandle));
+
   return gameObject;
 }
 
@@ -32,7 +33,7 @@ utils::Result<GameObject> GameObjectFactory::createCameraGameObject(
     float aspectRatio,
     float nearPlane,
     float farPlane) {
-  GameObject gameObject((std::string(name)));
+  GameObject gameObject(name);
   gameObject.transform.position = position;
   // Calculate rotation from forward vector
   glm::vec3 normalizedForward = glm::normalize(forward);
@@ -43,7 +44,7 @@ utils::Result<GameObject> GameObjectFactory::createCameraGameObject(
   glm::mat3 rotationMatrix(right, cameraUp, -normalizedForward);
 
   gameObject.transform.rotation = glm::quat_cast(rotationMatrix);
-  gameObject.addComponent<Camera>(fov, aspectRatio, nearPlane, farPlane);
+  PROPAGATE_ERROR(gameObject.addComponent<Camera>(fov, aspectRatio, nearPlane, farPlane));
 
   return gameObject;
 }

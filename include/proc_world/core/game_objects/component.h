@@ -73,4 +73,12 @@ public:
   }
 };
 
+/// @class Light
+/// @brief Component representing a light source in the scene.
+class Light : public Component {
+public:
+  glm::vec3 color; ///< Color of the light.
+  float intensity; ///< Intensity of the light.
+};
+
 } // namespace proc_world::game_objects

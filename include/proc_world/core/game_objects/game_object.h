@@ -1,5 +1,6 @@
 #pragma once
 
+#include "proc_world/core/utils/result.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -38,12 +39,7 @@ public:
 /// @brief Represents a game object with associated mesh and material.
 class GameObject {
 public:
-  /// @brief Default constructor.
-  GameObject() : transform{}, name{}, components{} {}
-
-  /// @brief Constructor with name initialization.
-  /// @param name Name of the game object.
-  explicit GameObject(const std::string &name) : transform{}, name{name}, components{} {}
+  explicit GameObject(std::string_view name);
 
   Transform transform; ///< Transform of the game object.
   std::string name;    ///< Name of the game object.
@@ -65,17 +61,35 @@ public:
   /// @tparam T Type of the component to add.
   /// @tparam Args Types of the constructor arguments for the component.
   /// @param args Constructor arguments for the component.
-  /// @return Reference to the newly added component.
+  /// @return Pointer to the newly added component.
   template <ComponentType T, typename... Args>
-  T &addComponent(Args &&...args) {
+  utils::Result<void> addComponent(Args &&...args) {
+    if (componentsLocked) {
+      return utils::Result<void>("GameObject components are locked and cannot be modified.");
+    }
+    if (getComponent<T>()) {
+      return utils::Result<void>("Component of this type already exists in the GameObject.");
+    }
+
     auto component = std::make_unique<T>(std::forward<Args>(args)...);
-    T &ptr = *component;
     components.emplace_back(std::move(component));
-    return ptr;
+    return {};
+  }
+
+  /// @brief Locks the components of the game object, preventing further modifications.
+  inline void lockComponents() {
+    componentsLocked = true;
+  }
+
+  /// @brief Checks if the components of the game object are locked.
+  /// @return True if components are locked, false otherwise.
+  inline bool areComponentsLocked() const {
+    return componentsLocked;
   }
 
 private:
   std::vector<std::unique_ptr<Component>> components; ///< List of components attached to the game object.
+  bool componentsLocked = false;                      ///< Flag to lock components from further modification.
 };
 
 } // namespace proc_world::game_objects

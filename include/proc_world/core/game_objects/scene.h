@@ -1,51 +1,63 @@
 #pragma once
 
 #include <cstddef>
+#include <memory>
+#include <optional>
+#include <stdint.h>
 #include <vector>
 
 #include "proc_world/core/game_objects/game_object.h"
-#include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/utils/result.h"
-
 
 namespace proc_world::game_objects {
 
-/// @struct Scene
+/// @class Scene
 /// @brief Represents a scene containing multiple game objects.
 class Scene {
- public:
-  std::vector<GameObject> gameObjects; ///< List of game objects in the scene.
+public:
+  /// @brief Gets a reference to a game object by its handle.
+  /// @param index The handle of the game object to retrieve.
+  /// @return Result containing a pointer to the game object or an error message.
+  utils::Result<GameObject *> getGameObject(size_t index);
 
-  /// @brief Retrieves a pointer to the camera game object.
-  /// @return Pointer to the camera game object, or nullptr if index is out of bounds.
-  utils::Result<GameObject*> getCamera() {
-    if (cameraIndex >= gameObjects.size()) {
-      return utils::Result<GameObject*>("Camera index is out of bounds");
-    }
-    return &gameObjects[cameraIndex];
-  }
+  /// @brief Adds a game object to the scene.
+  /// @param gameObject The game object to add.
+  /// @return Result containing the handle of the added game object or an error message.
+  utils::Result<size_t> addGameObject(GameObject &&gameObject);
 
-  /// @brief Retrieves the active camera index.
-  /// @return Index of the active camera game object.
-  inline size_t getCameraIndex() const noexcept {
-    return cameraIndex;
-  }
+  /// @brief Gets the active camera index.
+  /// @return Optional containing the active camera index, or std::nullopt if no active camera is set.
+  inline std::optional<size_t> getActiveCameraIndex() const { return activeCameraIndex; }
 
-  /// @brief Sets the active camera index.
-  /// @param index Index of the camera game object to set as active.
+  /// @brief Gets a reference to the active camera game object.
+  /// @return Result containing a pointer to the active camera game object or an error message if the camera is not set.
+  utils::Result<GameObject *> getActiveCamera();
+
+  /// @brief Sets the active camera by its handle.
+  /// @param cameraIndex The handle of the camera to set as active.
   /// @return Result indicating success or failure of the operation.
-  inline utils::Result<void> setCameraIndex(size_t index) {
-    if (index >= gameObjects.size()) {
-      return utils::Result<void>("Camera index is out of bounds");
-    }
-    if (!gameObjects[index].getComponent<Camera>()) {
-      return utils::Result<void>("Game object at the specified index does not have a Camera component");
-    }
-    cameraIndex = index;
-    return utils::Result<void>();
-  }
+  utils::Result<void> setActiveCamera(size_t cameraIndex);
+
+  /// @brief Returns a constant iterator to the beginning of the game objects.
+  /// @return Iterator to the beginning of the game objects.
+  std::vector<std::unique_ptr<GameObject>>::const_iterator begin() const { return gameObjects.cbegin(); }
+
+  /// @brief Returns a constant iterator to the end of the game objects.
+  /// @return Iterator to the end of the game objects.
+  std::vector<std::unique_ptr<GameObject>>::const_iterator end() const { return gameObjects.cend(); }
+
 private:
-  size_t cameraIndex = 0;         ///< Index of the active camera game object in gameObjects.
+  std::vector<std::unique_ptr<GameObject>> gameObjects; ///< List of game objects in the scene.
+  std::optional<size_t> activeCameraIndex;              ///< Handle of the active camera game object.
+  std::vector<size_t> cameras;                          ///< List of camera game object handles.
+  std::vector<size_t> lights;                           ///< List of light game object handles.
+
+  /// @brief Processes a new game object before adding it to the scene.
+  /// Adds the game object to relevant lists (e.g., cameras, lights) based on its components.
+  /// The gameObject's components are locked to prevent further modification.
+  /// @param gameObject The game object to process.
+  /// @return Result containing the handle of the processed game object or an error message.
+  utils::Result<size_t> processNewGameObject(GameObject &&gameObject);
 };
 
 } // namespace proc_world::game_objects
