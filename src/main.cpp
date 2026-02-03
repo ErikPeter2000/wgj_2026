@@ -86,17 +86,17 @@ int main() {
     auto inputHandler = renderSystem.inputHandler->get();
 
     float sensitivity = 1.0f;
-    float yaw = inputHandler->getAxisRaw("LookHorizontal").unwrap() * sensitivity;
-    float pitch = inputHandler->getAxisRaw("LookVertical").unwrap() * sensitivity;
+    float yaw = inputHandler->getAxisRawValue("LookHorizontal").unwrap() * sensitivity;
+    float pitch = inputHandler->getAxisRawValue("LookVertical").unwrap() * sensitivity;
 
     glm::quat yawRotation = glm::angleAxis(glm::radians(yaw), glm::vec3(0.0f, 1.0f, 0.0f));
     glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), glm::vec3(1.0f, 0.0f, 0.0f));
     camera->transform.rotation = yawRotation * camera->transform.rotation * pitchRotation;
 
     float moveSpeed = 0.05f;
-    float vertical = inputHandler->getAxis("Vertical").unwrap();
-    float horizontal = inputHandler->getAxis("Horizontal").unwrap();
-    float updown = inputHandler->getAxis("UpDown").unwrap();
+    float vertical = inputHandler->getAxisValue("Vertical").unwrap();
+    float horizontal = inputHandler->getAxisValue("Horizontal").unwrap();
+    float updown = inputHandler->getAxisValue("UpDown").unwrap();
     glm::vec3 forward = camera->transform.forward();
     glm::vec3 right = camera->transform.right();
     camera->transform.position += forward * vertical * moveSpeed;

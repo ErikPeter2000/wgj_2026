@@ -16,15 +16,17 @@ namespace proc_world::game_objects {
 class GameObjectFactory {
 public:
   /// @brief Creates an empty GameObject instance at the specified position.
+  /// @param name The name of the new GameObject.
   /// @param position The position of the new GameObject.
-  /// @return A new GameObject instance.
+  /// @return Result containing the new GameObject instance.
   static utils::Result<GameObject> createEmptyGameObject(std::string_view name, glm::vec3 position);
 
   /// @brief Creates a GameObject with a MeshRenderer component.
+  /// @param name The name of the new GameObject.
   /// @param position The position of the new GameObject.
   /// @param meshHandle Handle to the mesh to be rendered.
   /// @param materialHandle Handle to the material used for rendering.
-  /// @return A new GameObject instance with a MeshRenderer component.
+  /// @return Result containing the new GameObject instance with a MeshRenderer component.
   static utils::Result<GameObject> createMeshGameObject(std::string_view name,
                                                         glm::vec3 position,
                                                         utils::Handle<graphics::Mesh> meshHandle,
@@ -36,7 +38,7 @@ public:
   /// @param aspectRatio Aspect ratio of the camera.
   /// @param nearPlane Near clipping plane distance.
   /// @param farPlane Far clipping plane distance.
-  /// @return A new GameObject instance with a Camera component.
+  /// @return Result containing the new GameObject instance with a Camera component.
   static utils::Result<GameObject> createCameraGameObject(std::string_view name,
                                                           glm::vec3 position,
                                                           glm::vec3 forward,
@@ -49,7 +51,7 @@ public:
   /// @param position The position of the new GameObject.
   /// @param color Color of the light.
   /// @param intensity Intensity of the light.
-  /// @return A new GameObject instance with a Light component.
+  /// @return Result containing the new GameObject instance with a Light component.
   static utils::Result<GameObject> createLightGameObject(std::string_view name,
                                                          glm::vec3 position,
                                                          glm::vec3 color,

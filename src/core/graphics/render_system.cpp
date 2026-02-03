@@ -25,39 +25,40 @@ const char *LIGHTS_COLOR_UNIFORM_NAME = "lights[0].color";
 const char *LIGHTS_INTENSITY_UNIFORM_NAME = "lights[0].intensity";
 const char *VIEW_POS_UNIFORM_NAME = "viewPos";
 const size_t MAX_LIGHTS = 16;
+const Color CLEAR_COLOR = {0.1f, 0.1f, 0.1f, 1.0f};
 
 using namespace proc_world;
 using namespace proc_world::graphics;
 
 RenderSystem::~RenderSystem() {
+  // Clean up post-processor FBO
   if (postProcessor.enabled && postProcessor.postProcessFbo != 0) {
     glDeleteFramebuffers(1, &postProcessor.postProcessFbo);
   }
   postProcessor.enabled = false;
 
-  meshStore = utils::ResourceStore<graphics::Mesh>(); // Meshes don't depend on anything
-  materialStore = utils::ResourceStore<Material>();   // Materials depend on shaders and textures
-  shaderStore = utils::ResourceStore<Shader>();       // Shaders can be cleared after materials
-  textureStore = utils::ResourceStore<Texture>();     // Textures can be cleared after materials
+  // Clear resource stores in order of dependencies
+  meshStore = utils::ResourceStore<graphics::Mesh>();
+  materialStore = utils::ResourceStore<Material>();
+  shaderStore = utils::ResourceStore<Shader>();
+  textureStore = utils::ResourceStore<Texture>();
 }
 
 utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::string_view title, bool postProcess) {
+  // Create graphics context
+  auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
+  if (graphicsResult.hasError()) {
+    return utils::Result<void>(graphicsResult.error());
+  }
+  graphics = graphicsResult.value();
 
-  // Initialize graphics
   if (postProcess) {
-    auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
-    if (graphicsResult.hasError()) {
-      return utils::Result<void>(graphicsResult.error());
-    }
-
-    graphics = graphicsResult.value();
-
     // Create post-process FBO
     auto fboResult = createPostProcessFbo(width, height);
     PROPAGATE_ERROR(fboResult);
     uint32_t postProcessFbo = fboResult.value();
 
-    // Create and bind color texture
+    // Create and bind a color texture for the post-process FBO
     auto colorTextureResult = TextureFactory::createEmptyTexture(width, height, TextureType::RGB, POST_PROCESS_COLOR_TEXTURE_NAME);
     PROPAGATE_ERROR(colorTextureResult);
     Texture colorTexture = colorTextureResult.value();
@@ -65,7 +66,7 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
     glBindFramebuffer(GL_FRAMEBUFFER, postProcessFbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTexture.id, 0);
 
-    // Create depth texture
+    // Create and bind a depth texture for the post-process FBO
     auto depthTextureResult = TextureFactory::createEmptyTexture(width, height, TextureType::DEPTH, POST_PROCESS_DEPTH_TEXTURE_NAME);
     PROPAGATE_ERROR(depthTextureResult);
     Texture depthTexture = depthTextureResult.value();
@@ -73,11 +74,11 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
     glBindFramebuffer(GL_FRAMEBUFFER, postProcessFbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthTexture.id, 0);
 
-    // Create texture handles
+    // Store the textures
     auto colorTextureHandle = textureStore.add(std::move(colorTexture));
     auto depthTextureHandle = textureStore.add(std::move(depthTexture));
 
-    // Create shader
+    // Create post-process shader
     auto shaderResult = ShaderFactory::createShaderFromFiles(
         POST_PROCESS_SHADER_NAME,
         POST_PROCESS_VERTEX_SHADER_PATH,
@@ -99,17 +100,11 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
     });
     auto postProcessMesh = meshStore.add(screenQuadResult.value());
 
+    // Set up post-processor
     postProcessor.enabled = true;
     postProcessor.postProcessFbo = postProcessFbo;
     postProcessor.postProcessMaterial = postProcessMaterial;
     postProcessor.postProcessMesh = postProcessMesh;
-  } else {
-    auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
-    if (graphicsResult.hasError()) {
-      return utils::Result<void>(graphicsResult.error());
-    }
-
-    graphics = std::move(graphicsResult.value());
   }
 
   // Set framebuffer resize callback
@@ -131,12 +126,16 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   // Poll events
   PROPAGATE_ERROR(graphics.pollEvents());
 
-  // Handle resize
+  // Handle resize if pending
   if (resizeRequest.pending) {
-    graphics.setSize(resizeRequest.width, resizeRequest.height);
+    PROPAGATE_ERROR(graphics.setSize(resizeRequest.width, resizeRequest.height));
+
+    // Resize post-processor FBO and textures
     if (postProcessor.enabled) {
       PROPAGATE_ERROR(resizePostProcessor(static_cast<uint32_t>(resizeRequest.width), static_cast<uint32_t>(resizeRequest.height), postProcessor));
     }
+
+    // Update camera aspect ratios
     for (auto *gameObject : scene.getGameObjectsWithComponent<game_objects::Camera>()) {
       if (auto camera = gameObject->getComponent<game_objects::Camera>()) {
         if (resizeRequest.height > 0) {
@@ -144,6 +143,8 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
         }
       }
     }
+
+    // Acknowledge resize request
     resizeRequest.pending = false;
   }
 
@@ -155,11 +156,11 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   }
 
   if (postProcessor.enabled) {
-    // Prepare post-process FBO
-    PROPAGATE_ERROR(graphics.preparePass(postProcessor.postProcessFbo, 0.1f, 0.1f, 0.1f, 1.0f));
+    // Prepare post-process FBO for rendering
+    PROPAGATE_ERROR(graphics.preparePass(postProcessor.postProcessFbo, CLEAR_COLOR));
   } else {
-    // Prepare default framebuffer
-    PROPAGATE_ERROR(graphics.preparePass(0, 0.1f, 0.1f, 0.1f, 1.0f));
+    // Prepare default framebuffer for rendering
+    PROPAGATE_ERROR(graphics.preparePass(0, CLEAR_COLOR));
   }
 
   // Get camera component
@@ -173,7 +174,7 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   }
 
   if (postProcessor.enabled) {
-    // Perform post-processing
+    // Render post-processing
     PROPAGATE_ERROR(drawPostProcess(postProcessor));
   }
 
@@ -184,13 +185,14 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
 }
 
 utils::Result<void> RenderSystem::resizePostProcessor(uint32_t width, uint32_t height, PostProcessor &postProcessor) {
-  // Get material
+  // Get post-process material
   auto materialResult = materialStore.get(postProcessor.postProcessMaterial);
   PROPAGATE_ERROR(materialResult);
   auto material = materialResult.value();
 
-  // Resize all materials
+  // Resize all textures
   for (const utils::Handle<Texture> &textureHandle : material->textures) {
+    // Get texture
     auto textureResult = textureStore.get(textureHandle);
     PROPAGATE_ERROR(textureResult);
     auto texture = textureResult.value();
@@ -206,6 +208,7 @@ void RenderSystem::framebufferSizeCallback(GLFWwindow *window, int width, int he
   // Retrieve RenderSystem instance from window user pointer
   RenderSystem *renderSystem = static_cast<RenderSystem *>(glfwGetWindowUserPointer(window));
   if (renderSystem) {
+    // Set resize request
     renderSystem->resizeRequest.pending = true;
     renderSystem->resizeRequest.width = width;
     renderSystem->resizeRequest.height = height;
@@ -230,21 +233,20 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
     return utils::Result<void>(std::format("Camera component not found on camera game object '{}'", cameraGameObject.name));
   }
 
-  // Retrieve mesh and material using handles
+  // Retrieve mesh
   auto meshResult = meshStore.get(meshRenderer->mesh);
   PROPAGATE_ERROR(meshResult);
   auto mesh = meshResult.value();
 
+  // Retrieve material
   auto materialResult = materialStore.get(meshRenderer->material);
   PROPAGATE_ERROR(materialResult);
   auto material = materialResult.value();
 
-  // Set shader program
+  // Set and bind shader program
   auto shaderResult = shaderStore.get(material->shader);
   PROPAGATE_ERROR(shaderResult);
   auto shader = shaderResult.value();
-
-  // Bind shader
   PROPAGATE_ERROR(shader->bind());
 
   // Set render uniforms.
@@ -284,7 +286,7 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
 
 utils::Result<void> RenderSystem::drawPostProcess(PostProcessor &postProcessor) {
   // Prepare default framebuffer for post-processing
-  PROPAGATE_ERROR(graphics.preparePass(0, 0.0f, 0.0f, 0.0f, 1.0f));
+  PROPAGATE_ERROR(graphics.preparePass(0, CLEAR_COLOR));
 
   // Draw post-process quad
   auto postProcessMaterialResult = materialStore.get(postProcessor.postProcessMaterial);
@@ -324,25 +326,25 @@ utils::Result<Mesh> RenderSystem::createScreenQuad() {
 utils::Result<uint32_t> RenderSystem::createPostProcessFbo(uint32_t width, uint32_t height) {
   uint32_t fboID;
   glGenFramebuffers(1, &fboID);
-  glBindFramebuffer(GL_FRAMEBUFFER, fboID);
-
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
   return utils::Result<uint32_t>(fboID);
 }
 
 utils::Result<void> RenderSystem::bindMaterialTextures(const Material &material, const Shader &shader) {
   for (size_t i = 0; i < material.textures.size(); ++i) {
+    // Get texture
     auto textureHandle = material.textures[i];
     auto textureResult = textureStore.get(textureHandle);
     PROPAGATE_ERROR(textureResult);
     auto texture = textureResult.value();
+
+    // Bind texture to shader
     PROPAGATE_ERROR(shader.setTexture(i, texture->name, texture->id));
   }
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::bindLightsToShader(const Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject) {
+utils::Result<void> RenderSystem::bindLightsToShader(Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject) {
+  // Get light game objects
   const auto &lightIndices = scene.getLights();
   size_t numLights = std::min(lightIndices.size(), MAX_LIGHTS);
 
@@ -358,21 +360,21 @@ utils::Result<void> RenderSystem::bindLightsToShader(const Shader &shader, game_
   for (size_t i = 0; i < numLights; ++i) {
     // Get light game object
     auto lightGameObjectResult = scene.getGameObjectConst(lightIndices[i]);
-    if (lightGameObjectResult.hasError()) {
-      return utils::Result<void>(lightGameObjectResult.error());
-    }
+    PROPAGATE_ERROR(lightGameObjectResult);
 
+    // Get light component
     auto lightGameObject = lightGameObjectResult.value();
     auto lightComponent = lightGameObject->getComponent<game_objects::Light>();
-
     if (!lightComponent) {
       return utils::Result<void>(std::format("GameObject at index {} does not have a Light component", lightIndices[i]));
     }
 
+    // Prepare uniform names
     std::string posUniformName = std::format("lights[{}].position", i);
     std::string colorUniformName = std::format("lights[{}].color", i);
     std::string intensityUniformName = std::format("lights[{}].intensity", i);
 
+    // Set light properties
     PROPAGATE_ERROR(shader.setUniform(posUniformName, lightGameObject->transform.position));
     PROPAGATE_ERROR(shader.setUniform(colorUniformName, lightComponent->color));
     PROPAGATE_ERROR(shader.setUniform(intensityUniformName, lightComponent->intensity));

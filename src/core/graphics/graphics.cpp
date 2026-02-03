@@ -29,11 +29,12 @@ Graphics &Graphics::operator=(Graphics &&other) noexcept {
   return *this;
 }
 
-utils::Result<void> Graphics::preparePass(uint32_t fbo, float r, float g, float b, float a) {
+utils::Result<void> Graphics::preparePass(uint32_t fbo, Color clearColor) {
+  // Bind the specified framebuffer
   glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 
   // Clear color and depth buffers
-  glClearColor(r, g, b, a);
+  glClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Check for OpenGL errors
@@ -41,6 +42,7 @@ utils::Result<void> Graphics::preparePass(uint32_t fbo, float r, float g, float 
   if ((err = glGetError()) != GL_NO_ERROR) {
     return utils::Result<void>(std::format("OpenGL error during scene preparation: {}", err));
   }
+
   return utils::Result<void>();
 }
 
@@ -50,15 +52,18 @@ utils::Result<void> Graphics::pollEvents() {
 }
 
 utils::Result<void> Graphics::processInput(input::InputResponse &response) {
+  // Check if window pointer is valid
   if (!windowPtr) {
     return utils::Result<void>("Window pointer is null");
   }
 
+  // Clear previous input states
   response.pressed.clear();
   response.released.clear();
   response.mouseDeltaX = 0.0f;
   response.mouseDeltaY = 0.0f;
 
+  // Close window on ESC key press
   if (glfwGetKey(windowPtr.get(), GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(windowPtr.get(), true);
   }
@@ -97,6 +102,7 @@ utils::Result<void> Graphics::processInput(input::InputResponse &response) {
 }
 
 utils::Result<void> Graphics::swapBuffers() {
+  // Swap bufers if window pointer is valid
   if (windowPtr) {
     glfwSwapBuffers(windowPtr.get());
     return utils::Result<void>();
@@ -106,6 +112,7 @@ utils::Result<void> Graphics::swapBuffers() {
 }
 
 utils::Result<void> Graphics::registerFramebufferSizeCallback(GLFWframebuffersizefun callback) {
+  // Register callback if window pointer is valid
   if (windowPtr) {
     glfwSetFramebufferSizeCallback(windowPtr.get(), callback);
     return utils::Result<void>();
@@ -115,6 +122,7 @@ utils::Result<void> Graphics::registerFramebufferSizeCallback(GLFWframebuffersiz
 }
 
 utils::Result<void> Graphics::setUserPointer(void *pointer) {
+  // Set user pointer if window pointer is valid
   if (windowPtr) {
     glfwSetWindowUserPointer(windowPtr.get(), pointer);
     return utils::Result<void>();
@@ -123,10 +131,14 @@ utils::Result<void> Graphics::setUserPointer(void *pointer) {
   }
 }
 
-void Graphics::setSize(int width, int height) {
+utils::Result<void> Graphics::setSize(int width, int height) {
+  // Set window size if window pointer is valid
   if (windowPtr) {
     glfwSetWindowSize(windowPtr.get(), width, height);
     windowSize = {width, height};
     glViewport(0, 0, width, height);
+    return utils::Result<void>();
+  } else {
+    return utils::Result<void>("Window pointer is null");
   }
 }

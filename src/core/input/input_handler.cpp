@@ -15,11 +15,13 @@ void InputHandler::update(float dt, const InputResponse &response) {
     for (const auto &input : inputs) {
       if (std::holds_alternative<KEY>(input)) {
         size_t idx = static_cast<size_t>(std::get<KEY>(input));
-        if (isPressed && !keyState[idx]) keyJustPressed.set(idx);
+        if (isPressed && !keyState[idx])
+          keyJustPressed.set(idx);
         keyState.set(idx, isPressed);
       } else if (std::holds_alternative<MOUSE_BUTTON>(input)) {
         size_t idx = static_cast<size_t>(std::get<MOUSE_BUTTON>(input));
-        if (isPressed && !mouseState[idx]) mouseJustPressed.set(idx);
+        if (isPressed && !mouseState[idx])
+          mouseJustPressed.set(idx);
         mouseState.set(idx, isPressed);
       }
     }
@@ -50,13 +52,14 @@ void InputHandler::update(float dt, const InputResponse &response) {
         float delta = (std::get<MOUSE_MOVE>(binding.input) == MOUSE_MOVE::MOVE_X) ? response.mouseDeltaX : response.mouseDeltaY;
         float value = delta * binding.scale;
         target += value;
-        if (std::abs(value) > 0.0f) active = true;
+        if (std::abs(value) > 0.0f)
+          active = true;
       }
     }
 
     axis.rawValue = axis.clamp ? std::clamp(target, axis.min, axis.max) : target;
 
-    // Movement towards rawValue (Smoothing)
+    // Movement towards rawValue
     float speed = active ? axis.sensitivity : axis.gravity;
     if (speed > 0.0f) {
       float diff = axis.rawValue - axis.smoothedValue;
@@ -75,7 +78,7 @@ void InputHandler::update(float dt, const InputResponse &response) {
   }
 }
 
-utils::Result<float> InputHandler::getAxis(const std::string &name) const {
+utils::Result<float> InputHandler::getAxisValue(const std::string &name) const {
   auto it = axes.find(name);
   if (it == axes.end()) {
     return utils::Result<float>(std::format("Axis '{}' not found", name));
@@ -83,7 +86,7 @@ utils::Result<float> InputHandler::getAxis(const std::string &name) const {
   return utils::Result<float>(it->second.smoothedValue);
 }
 
-utils::Result<float> InputHandler::getAxisRaw(const std::string &name) const {
+utils::Result<float> InputHandler::getAxisRawValue(const std::string &name) const {
   auto it = axes.find(name);
   if (it == axes.end()) {
     return utils::Result<float>(std::format("Axis '{}' not found", name));

@@ -37,8 +37,12 @@ public:
   /// @param width Width of the window.
   /// @param height Height of the window.
   /// @param title Title of the window.
+  /// @param postProcess Whether to enable post-processing.
   /// @return Result indicating success or failure of the initialization.
-  utils::Result<void> init(uint32_t width, uint32_t height, std::string_view title, bool postProcess = false);
+  utils::Result<void> init(uint32_t width,
+                           uint32_t height,
+                           std::string_view title,
+                           bool postProcess = false);
 
   /// @brief Sets the input handler for processing input events.
   /// @param handler The input handler to set.
@@ -48,10 +52,13 @@ public:
   ///
   /// Performs the following:
   ///  1. Event polling.
-  ///  2. Input processing.
-  ///  3. Scene preparation.
-  ///  4. Mesh rendering.
-  ///  5. Buffer swapping.
+  ///  2. Screen resize handling.
+  ///  3. Input processing.
+  ///  4. Scene preparation.
+  ///  5. Mesh rendering.
+  ///  6. Post-processing if enabled.
+  ///  7. Buffer swapping.
+  ///
   /// @return Result indicating success or failure of the frame pass.
   utils::Result<void> framePass(game_objects::Scene &scene);
 
@@ -71,32 +78,47 @@ private:
   /// @brief Utility to resize a framebuffer object (FBO) and associated textures.
   /// @param width New width.
   /// @param height New height.
-  /// @param fboId Framebuffer object ID to resize.
+  /// @param postProcessor The post-processor containing the FBO and textures to resize.
   /// @return Result indicating success or failure of the resize operation.
-  utils::Result<void> resizePostProcessor(uint32_t width, uint32_t height, PostProcessor &postProcessor);
+  utils::Result<void> resizePostProcessor(uint32_t width,
+                                          uint32_t height,
+                                          PostProcessor &postProcessor);
 
   /// @brief GLFW framebuffer size callback.
-  static void framebufferSizeCallback(GLFWwindow* window, int width, int height);
+  /// @param window The GLFW window.
+  /// @param width New width of the framebuffer.
+  /// @param height New height of the framebuffer.
+  static void framebufferSizeCallback(GLFWwindow *window, int width, int height);
 
   /// @brief Registers the framebuffer size callback with the graphics window.
-  utils::Result<void> registerFramebufferResizeHandler(Graphics& graphics, RenderSystem* renderSystem, GLFWframebuffersizefun callback);
+  /// @param graphics The graphics context.
+  /// @param renderSystem Pointer to the RenderSystem instance.
+  /// @param callback The callback function to register.
+  utils::Result<void> registerFramebufferResizeHandler(Graphics &graphics,
+                                                       RenderSystem *renderSystem,
+                                                       GLFWframebuffersizefun callback);
 
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.
   /// @param cameraGameObject The GameObject that owns the camera component.
   /// @param scene The scene containing light sources.
   /// @return Result indicating success or failure of the draw operation.
-  utils::Result<void> drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene);
+  utils::Result<void> drawGameObject(const game_objects::GameObject &gameObject,
+                                     game_objects::GameObject &cameraGameObject,
+                                     game_objects::Scene &scene);
 
   /// @brief Binds light data to a shader for rendering.
-  /// @param shader The shader to bind light data to.
-  /// @param scene The scene containing light sources.
-  /// @param cameraGameObject The camera game object for view position.
+  /// @param shader Shader to bind light data to.
+  /// @param scene Scene containing light sources.
+  /// @param cameraGameObject Camera game object for view position.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> bindLightsToShader(const Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject);
+  utils::Result<void> bindLightsToShader(Shader &shader,
+                                         game_objects::Scene &scene,
+                                         game_objects::GameObject &cameraGameObject);
 
   /// @brief Draws the post-processed scene to the default framebuffer.
-  /// @param postProcessor The post-processor containing the post-process material, mesh and frame buffer.
+  /// @param postProcessor Post-processor containing the post-process material, mesh and frame
+  ///        buffer.
   /// @return Result indicating success or failure of the post-process draw operation.
   utils::Result<void> drawPostProcess(PostProcessor &postProcessor);
 
@@ -111,8 +133,8 @@ private:
   utils::Result<uint32_t> createPostProcessFbo(uint32_t width, uint32_t height);
 
   /// @brief Binds all textures of a material to the shader.
-  /// @param material The material whose textures are to be bound.
-  /// @param shader The shader to bind the textures to.
+  /// @param material Material whose textures are to be bound.
+  /// @param shader Shader to bind the textures to.
   /// @return Result indicating success or failure of the texture binding operation.
   utils::Result<void> bindMaterialTextures(const Material &material, const Shader &shader);
 };

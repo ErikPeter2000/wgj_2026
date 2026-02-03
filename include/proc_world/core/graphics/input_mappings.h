@@ -10,6 +10,9 @@
 
 namespace proc_world::graphics {
 
+/// @brief Maps GLFW key codes to internal input::KEY enum values.
+/// @param glfwKey The GLFW key code.
+/// @return Corresponding input::KEY enum value.
 inline input::KEY keyFromGlfw(int glfwKey) {
   // clang-format off
   switch (glfwKey) {
@@ -70,6 +73,9 @@ inline input::KEY keyFromGlfw(int glfwKey) {
   // clang-format on
 }
 
+/// @brief Maps GLFW mouse button codes to internal input::MOUSE_BUTTON enum values.
+/// @param glfwButton The GLFW mouse button code.
+/// @return Corresponding input::MOUSE_BUTTON enum value.
 inline input::MOUSE_BUTTON mouseButtonFromGlfw(int glfwButton) {
   // clang-format off
   switch (glfwButton) {
@@ -81,6 +87,9 @@ inline input::MOUSE_BUTTON mouseButtonFromGlfw(int glfwButton) {
   // clang-format on
 }
 
+/// @brief Maps internal input::KEY enum values to GLFW key codes.
+/// @param key The input::KEY enum value.
+/// @return Corresponding GLFW key code.
 inline int keyToGlfw(input::KEY key) {
   // clang-format off
   switch (key) {
@@ -141,6 +150,9 @@ inline int keyToGlfw(input::KEY key) {
   // clang-format on
 }
 
+/// @brief Maps internal input::MOUSE_BUTTON enum values to GLFW mouse button codes.
+/// @param button The input::MOUSE_BUTTON enum value.
+/// @return Corresponding GLFW mouse button code.
 inline int mouseButtonToGlfw(input::MOUSE_BUTTON button) {
   // clang-format off
   switch (button) {
@@ -152,4 +164,4 @@ inline int mouseButtonToGlfw(input::MOUSE_BUTTON button) {
   // clang-format on
 }
 
-} // namespace proc_world::input
+} // namespace proc_world::graphics

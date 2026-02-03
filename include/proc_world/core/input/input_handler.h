@@ -12,21 +12,23 @@
 
 namespace proc_world::input {
 
-/// Boolean inputs: keys and mouse buttons
+/// @typedef BooleanInput
+/// @brief Represents a boolean input, which can be a key or a mouse button
 using BooleanInput = std::variant<KEY, MOUSE_BUTTON>;
 
-/// Continuous (analog) inputs: mouse movement axes
+/// @typedef ContinuousInput
+/// @brief Represents a continuous input, such as mouse movement
 using ContinuousInput = std::variant<MOUSE_MOVE>;
 
 /// @struct BooleanInputBinding
-/// @brief Represents a binding of a boolean input (key or mouse button) with a scale factor
+/// @brief Represents a binding of a boolean input with a scale factor
 struct BooleanInputBinding {
   BooleanInput input;
   float scale;
 };
 
 /// @struct ContinuousInputBinding
-/// @brief Represents a binding of a continuous input (e.g., mouse axis) with a scale factor
+/// @brief Represents a binding of a continuous input with a scale factor
 struct ContinuousInputBinding {
   ContinuousInput input;
   float scale;
@@ -34,14 +36,19 @@ struct ContinuousInputBinding {
 
 /// @struct InputAxis
 /// @brief Represents an input axis that can be driven by boolean or continuous inputs
+///
+/// An axis can have positive and negative boolean or continuous input bindings.
+/// These drive a raw value which is then smoothed using sensitivity and gravity parameters.
+/// Sensitivity controls how quickly the axis responds to input changes when inputs are active.
+/// Gravity controls how quickly the axis returns to neutral when no inputs are active.
+/// The smoothed value will linearly approach the raw value.
+///
 struct InputAxis {
   std::string name; ///< Name of the axis
 
-  // Boolean input bindings (for discrete inputs like keys)
   std::optional<BooleanInputBinding> positiveBinding; ///< Positive boolean input binding
   std::optional<BooleanInputBinding> negativeBinding; ///< Negative boolean input binding
 
-  // Continuous input binding (for analog inputs like mouse movement)
   std::optional<ContinuousInputBinding> continuousBinding; ///< Continuous input binding
 
   float sensitivity = 5.0f; ///< Sensitivity of the axis, controlling response to pressed inputs.
@@ -68,6 +75,7 @@ struct InputResponse {
 };
 
 /// @class InputHandler
+/// @brief Handles input processing and axis value retrieval.
 class InputHandler {
   friend class InputHandlerFactory;
 
@@ -86,12 +94,18 @@ public:
   void update(float deltaTime, const InputResponse &response);
 
   /// @brief gets the value of the specified input axis.
-  utils::Result<float> getAxis(const std::string &name) const;
+  /// @param name The name of the input axis.
+  /// @return Result containing the axis value or an error message if the axis does not exist.
+  utils::Result<float> getAxisValue(const std::string &name) const;
 
-  utils::Result<float> getAxisRaw(const std::string &name) const;
+  /// @brief gets the raw value of the specified input axis.
+  /// @param name The name of the input axis.
+  /// @return Result containing the raw axis value or an error message if the axis does not exist.
+  utils::Result<float> getAxisRawValue(const std::string &name) const;
 
   /// @brief Adds a new input axis to the handler.
   /// @param axis The input axis to add.
+  /// @return Result indicating success or failure of the addition.
   utils::Result<void> addAxis(InputAxis &&axis);
 
   /// @brief Gets whether the specified key or mouse button is currently pressed.

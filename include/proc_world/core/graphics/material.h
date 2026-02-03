@@ -20,8 +20,7 @@ using MaterialValue = std::variant<
     glm::vec2,
     glm::vec3,
     glm::vec4,
-    glm::mat3,
-    /// @class GraphicsFactory
+    // glm::mat3,
     glm::mat4>;
 
 /// @struct Material

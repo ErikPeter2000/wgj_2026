@@ -12,7 +12,7 @@
 namespace proc_world::game_objects {
 
 /// @class Scene
-/// @brief Represents a scene containing multiple game objects.
+/// @brief Container for managing game objects.
 class Scene {
 public:
   /// @brief Gets a reference to a game object by its handle.
@@ -20,10 +20,10 @@ public:
   /// @return Result containing a pointer to the game object or an error message.
   utils::Result<GameObject *> getGameObject(size_t index);
 
-    /// @brief Gets a const reference to a game object by its handle.
-    /// @param index The handle of the game object to retrieve.
-    /// @return Result containing a const pointer to the game object or an error message.
-    utils::Result<const GameObject *> getGameObjectConst(size_t index) const;
+  /// @brief Gets a const reference to a game object by its handle.
+  /// @param index The handle of the game object to retrieve.
+  /// @return Result containing a const pointer to the game object or an error message.
+  utils::Result<const GameObject *> getGameObjectConst(size_t index) const;
 
   /// @brief Adds a game object to the scene.
   /// @param gameObject The game object to add.
@@ -31,11 +31,13 @@ public:
   utils::Result<size_t> addGameObject(GameObject &&gameObject);
 
   /// @brief Gets the active camera index.
-  /// @return Optional containing the active camera index, or std::nullopt if no active camera is set.
+  /// @return Optional containing the active camera index, or std::nullopt if no active camera is
+  ///         set.
   inline std::optional<size_t> getActiveCameraIndex() const { return activeCameraIndex; }
 
   /// @brief Gets a reference to the active camera game object.
-  /// @return Result containing a pointer to the active camera game object or an error message if the camera is not set.
+  /// @return Result containing a pointer to the active camera game object or an error message if
+  ///         the camera is not set.
   utils::Result<GameObject *> getActiveCamera();
 
   /// @brief Sets the active camera by its handle.
@@ -54,6 +56,10 @@ public:
   /// @brief Gets the list of light indices in the scene.
   /// @return Constant reference to the vector of light game object indices.
   inline const std::vector<size_t> &getLights() const { return lights; }
+
+  /// @brief Gets the list of camera indices in the scene.
+  /// @return Constant reference to the vector of camera game object indices.
+  inline const std::vector<size_t> &getCameras() const { return cameras; }
 
   /// @brief Gets a list of game objects that have a component of type T.
   /// @tparam T The type of component to filter by.

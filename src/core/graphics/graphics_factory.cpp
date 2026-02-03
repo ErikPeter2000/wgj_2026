@@ -8,6 +8,7 @@ using namespace proc_world;
 using namespace proc_world::graphics;
 
 utils::Result<Graphics> GraphicsFactory::createGraphics(uint32_t width, uint32_t height, std::string_view title) {
+  // Initialize GLFW
   if (!glfwInit()) {
     return utils::Result<Graphics>("Failed to initialize GLFW");
   }
@@ -24,6 +25,8 @@ utils::Result<Graphics> GraphicsFactory::createGraphics(uint32_t width, uint32_t
                                         title.data(),
                                         nullptr,
                                         nullptr);
+
+  // Check if window creation was successful
   if (!window) {
     glfwTerminate();
     return utils::Result<Graphics>("Failed to create GLFW window");
@@ -36,11 +39,15 @@ utils::Result<Graphics> GraphicsFactory::createGraphics(uint32_t width, uint32_t
   graphics.windowPtr.reset(window);
   glfwMakeContextCurrent(graphics.windowPtr.get());
 
+  // Set initial window size and title
   graphics.windowSize = {width, height};
   graphics.windowTitle = title;
+
 #ifdef LOCK_CURSOR
+  // Lock cursor to the window
   glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 #else
+  // Center the mouse cursor in the middle of the window
   graphics.lastMousePos = glm::dvec2(width / 2.0, height / 2.0);
 #endif
 

@@ -8,7 +8,9 @@
 using namespace proc_world;
 using namespace proc_world::graphics;
 
-utils::Result<Shader> ShaderFactory::createShaderFromFiles(std::string_view shaderName, std::string_view vertexPath, std::string_view fragmentPath) {
+utils::Result<Shader> ShaderFactory::createShaderFromFiles(std::string_view shaderName,
+                                                           std::string_view vertexPath,
+                                                           std::string_view fragmentPath) {
   // Read vertex shader source from file
   std::string vertexSource;
   std::ifstream vertexFile(vertexPath.data());
@@ -27,10 +29,13 @@ utils::Result<Shader> ShaderFactory::createShaderFromFiles(std::string_view shad
   fragmentSource.assign((std::istreambuf_iterator<char>(fragmentFile)), std::istreambuf_iterator<char>());
   fragmentFile.close();
 
+  // Create shader from source
   return createShaderFromSource(shaderName, vertexSource, fragmentSource);
 }
 
-utils::Result<Shader> ShaderFactory::createShaderFromSource(std::string_view shaderName, std::string_view vertexSource, std::string_view fragmentSource) {
+utils::Result<Shader> ShaderFactory::createShaderFromSource(std::string_view shaderName,
+                                                            std::string_view vertexSource,
+                                                            std::string_view fragmentSource) {
   // Create shader program
   GLuint programId = glCreateProgram();
   if (programId == 0) {

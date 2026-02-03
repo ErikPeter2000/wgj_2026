@@ -5,11 +5,16 @@
 using namespace proc_world;
 using namespace proc_world::graphics;
 
-utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width, uint32_t height, TextureType type, std::string_view name) {
+utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width,
+                                                          uint32_t height,
+                                                          TextureType type,
+                                                          std::string_view name) {
+  // Generate texture store
   uint32_t textureId;
   glGenTextures(1, &textureId);
   glBindTexture(GL_TEXTURE_2D, textureId);
 
+  // Define texture format based on type
   GLenum internalFormat;
   GLenum format;
   uint8_t channels;
@@ -33,15 +38,19 @@ utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width, uint32
       return utils::Result<Texture>("Unsupported texture type");
   }
 
+  // Allocate empty texture data
   glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, NULL);
-
+  //
+  // Set texture parameters
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
+  // Unbind texture
   glBindTexture(GL_TEXTURE_2D, 0);
 
+  // Create Texture object around the GLFW texture
   Texture texture = {
       .id = textureId,
       .channels = channels,
@@ -54,8 +63,10 @@ utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width, uint32
 }
 
 utils::Result<void> TextureFactory::resizeTexture(Texture &texture, uint32_t newWidth, uint32_t newHeight) {
+  // Bind the texture
   glBindTexture(GL_TEXTURE_2D, texture.id);
 
+  // Define texture format based on type
   GLenum internalFormat;
   GLenum format;
   switch (texture.type) {
@@ -75,10 +86,13 @@ utils::Result<void> TextureFactory::resizeTexture(Texture &texture, uint32_t new
       return utils::Result<void>("Unsupported texture type");
   }
 
+  // Reallocate texture data with new size
   glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, newWidth, newHeight, 0, format, GL_UNSIGNED_BYTE, NULL);
 
+  // Unbind texture
   glBindTexture(GL_TEXTURE_2D, 0);
 
+  // Update texture size
   texture.size = {newWidth, newHeight};
 
   return utils::Result<void>();

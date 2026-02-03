@@ -6,9 +6,9 @@
 
 namespace proc_world::graphics {
 
-/// @typedef TextureType
+/// @enum TextureType
 /// @brief Enum representing different types of textures.
-using TextureType = enum class TextureType : uint32_t {
+enum class TextureType : uint32_t {
   RGB,
   RGBA,
   DEPTH,

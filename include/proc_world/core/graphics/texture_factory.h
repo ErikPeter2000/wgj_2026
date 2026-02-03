@@ -14,7 +14,7 @@ public:
   /// @brief Creates an empty texture with specified dimensions and type.
   /// @param width Width of the texture.
   /// @param height Height of the texture.
-  /// @param type Type of the texture (RGB, RGBA, DEPTH).
+  /// @param type Type of the texture.
   /// @param name Name of the texture.
   /// @return Result containing the created Texture or an error message.
   static utils::Result<Texture> createEmptyTexture(uint32_t width, uint32_t height, TextureType type, std::string_view name);

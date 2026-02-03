@@ -17,15 +17,24 @@ template <typename T>
 concept ComponentType = std::derived_from<T, Component>;
 
 /// @struct GameObject
-/// @brief Represents a game object with associated mesh and material.
+/// @brief Represents a named entity in the scene.
+///
+/// Each GameObject has a Transform for position, rotation, and scale.
+/// A GameObject can have multiple components attached, defining its behavior and properties. It
+/// can only have one component of each type.
+/// The GameObject's components store can be locked to prevent further additions. The components
+/// themselves can still be modified after locking.
+///
 class GameObject {
 public:
+  /// @brief Constructor with specified name.
+  /// @param name Name of the game object.
   explicit GameObject(std::string_view name);
 
   Transform transform; ///< Transform of the game object.
   std::string name;    ///< Name of the game object.
 
-  /// @brief Retrieves a component of the specified type T from the game object.
+  /// @brief Retrieves a component of a specified type from the game object.
   /// @tparam T Type of the component to retrieve.
   /// @return Pointer to the component of type T, or nullptr if not found.
   template <ComponentType T>
@@ -39,10 +48,12 @@ public:
   }
 
   /// @brief Adds a component of type T to the game object.
+  /// Only one component of each type can be added to a GameObject.
+  /// Components cannot be added if the game object's components are locked.
   /// @tparam T Type of the component to add.
   /// @tparam Args Types of the constructor arguments for the component.
   /// @param args Constructor arguments for the component.
-  /// @return Pointer to the newly added component.
+  /// @return Result indicating success or failure of the addition.
   template <ComponentType T, typename... Args>
   utils::Result<void> addComponent(Args &&...args) {
     if (componentsLocked) {
@@ -57,7 +68,7 @@ public:
     return {};
   }
 
-  /// @brief Locks the components of the game object, preventing further modifications.
+  /// @brief Locks the components of the game object, preventing further additions.
   inline void lockComponents() {
     componentsLocked = true;
   }

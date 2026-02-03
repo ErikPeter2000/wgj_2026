@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+/// Checks the result of an operation without moving it. If the result contains an error,
+/// propagates the error by returning it from the current function.
 #define PROPAGATE_ERROR_REF(op) \
   {                             \
     auto res = &(op);           \
@@ -13,6 +15,8 @@
     }                           \
   }
 
+/// Checks the result of an operation. If the result contains an error,
+/// propagates the error by returning it from the current function.
 #define PROPAGATE_ERROR(op) \
   {                         \
     auto res = (op);        \
@@ -26,7 +30,6 @@ namespace proc_world::utils {
 /// @class Result<T>
 /// @brief A template class to encapsulate operation results, supporting both
 /// success and error states.
-///
 /// @tparam T Type of the successful result.
 template <typename T>
 class [[nodiscard]] Result {

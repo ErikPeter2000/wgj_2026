@@ -1,5 +1,6 @@
 #pragma once
 
+#include "proc_world/core/graphics/color.h"
 #include "proc_world/core/input/input_handler.h"
 #ifndef GLAD_GL_H
 #include <glad/glad.h>
@@ -16,13 +17,14 @@
 namespace proc_world::graphics {
 
 /// @class Graphics
-/// @brief Manages the graphics rendering context and window.
+/// @brief Manages the GLFW context and window.
 class Graphics {
 public:
-  friend class GraphicsFactory; ///< Framebuffer object for post-processing.
+  friend class GraphicsFactory;
 
   /// @brief Constructor.
-  Graphics() : windowPtr(nullptr, glfwDestroyWindow), windowSize({0, 0}), windowTitle(""), lastMousePos(0) {};
+  Graphics() : windowPtr(nullptr, glfwDestroyWindow), windowSize({0, 0}),
+               windowTitle(""), lastMousePos(0) {};
 
   /// @brief Destructor.
   ~Graphics();
@@ -40,7 +42,7 @@ public:
   /// @param b Blue component of the clear color.
   /// @param a Alpha component of the clear color.
   /// @return Result indicating success or failure of the preparation operation.
-  utils::Result<void> preparePass(uint32_t fbo, float r, float g, float b, float a);
+  utils::Result<void> preparePass(uint32_t fbo, Color clearColor);
 
   /// @brief Polls for and processes GLFW window events.
   /// @return Result indicating success or failure of the event polling operation.
@@ -60,6 +62,9 @@ public:
   utils::Result<void> registerFramebufferSizeCallback(GLFWframebuffersizefun callback);
 
   /// @brief Sets the user pointer for the GLFW window.
+  ///
+  /// The user pointer can be used to associate custom data with the window, such as a class
+  /// instance for callback handling.
   /// @param pointer The pointer to set.
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setUserPointer(void *pointer);
@@ -67,21 +72,21 @@ public:
   /// @brief Sets the window size.
   /// @param width New width.
   /// @param height New height.
-  void setSize(int width, int height);
+  utils::Result<void> setSize(int width, int height);
 
   /// @brief Gets the window title.
   /// @return The window title as a string view.
   inline std::string_view getTitle() const noexcept { return windowTitle; }
-
-  /// @brief Gets window dimensions.
-  /// @return A pair containing the window width and height.
-  inline std::pair<int, int> getSize() const noexcept { return windowSize; }
 
   /// @brief Checks if the window is requested to close.
   /// @return True if the window should close, false otherwise.
   inline bool shouldClose() const {
     return windowPtr ? glfwWindowShouldClose(windowPtr.get()) : true;
   }
+
+  /// @brief Gets window dimensions.
+  /// @return A pair containing the window width and height.
+  inline std::pair<int, int> getSize() const noexcept { return windowSize; }
 
   /// @brief Gets the screen width.
   /// @return The width of the window.

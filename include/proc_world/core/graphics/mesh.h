@@ -15,7 +15,8 @@ namespace proc_world::graphics {
 /// @struct VertexAttribute
 /// @brief Represents a vertex attribute with its name and size.
 ///
-/// Intended for use in defining float attributes.
+/// Intended for use in defining float attributes and the strcture of vertex data.
+///
 struct VertexAttribute {
   std::string name; ///< Name of the vertex attribute.
   size_t size;      ///< Size of the vertex attribute in number of floats.
@@ -28,7 +29,8 @@ class Mesh {
 
 public:
   /// @brief Constructor.
-  Mesh() : indexed(false), vao(0), vbo(0), ebo(0), floatsPerVertex(0), vertexCount(0), vertexData{}, vertexAttributes{}, indices{} {}
+  Mesh() : indexed(false), vao(0), vbo(0), ebo(0), floatsPerVertex(0), vertexCount(0),
+           vertexData{}, vertexAttributes{}, indices{} {}
 
   /// @brief Destructor.
   ~Mesh();
@@ -39,8 +41,8 @@ public:
   /// @brief Move assignment operator.
   Mesh &operator=(Mesh &&other) noexcept;
 
-  Mesh(const Mesh &) = delete;            ///< Delete copy constructor.
-  Mesh &operator=(const Mesh &) = delete; ///< Delete copy assignment.
+  Mesh(const Mesh &) = delete;            ///< Disable copy constructor.
+  Mesh &operator=(const Mesh &) = delete; ///< Disable copy assignment.
 
   /// @brief Draws the mesh.
   /// @return Result indicating success or failure of the draw operation.
@@ -53,7 +55,6 @@ public:
   utils::Result<void> addVertexAttribute(std::string_view name, size_t size);
 
 private:
-  /// @brief Indicates if the mesh is indexed.
   bool indexed; ///< Indicates if the mesh is indexed.
 
   uint32_t vao; ///< Vertex Array Object.

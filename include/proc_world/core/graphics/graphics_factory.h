@@ -18,7 +18,9 @@ public:
   /// @param height Height of the window.
   /// @param title Title of the window.
   /// @return Result containing the created Graphics instance or an error message.
-  static utils::Result<Graphics> createGraphics(uint32_t width, uint32_t height, std::string_view title);
+  static utils::Result<Graphics> createGraphics(uint32_t width,
+                                                uint32_t height,
+                                                std::string_view title);
 };
 
 } // namespace proc_world::graphics

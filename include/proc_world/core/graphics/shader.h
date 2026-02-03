@@ -18,6 +18,8 @@ public:
   Shader() : programId(0), name("") {}
 
   /// @brief Constructor.
+  /// @param id OpenGL shader program ID.
+  /// @param name Name of the shader program.
   Shader(uint32_t id, std::string_view name) : programId(id), name(name) {}
 
   /// @brief Destructor.
@@ -36,7 +38,6 @@ public:
   /// @return Result indicating success or failure of the bind operation.
   utils::Result<void> bind() const;
 
-  /// utils::Result<bool> hasUniform(std::string_view name) const;
   /// @brief Checks if a uniform variable exists in the shader program.
   /// @param name Name of the uniform variable.
   /// @return Result indicating success or failure of the operation.
@@ -78,13 +79,13 @@ public:
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setUniform(std::string_view name, const glm::mat4 &matrix) const;
 
-  /// @brief Sets a texture unit uniform in the shader program.
   /// @brief Sets a boolean uniform in the shader program.
   /// @param name Name of the uniform variable.
   /// @param value Boolean value to set.
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> setUniform(std::string_view name, bool value) const;
 
+  /// @brief Sets a texture unit uniform in the shader program.
   /// @param unit Texture unit index.
   /// @param name Name of the uniform variable.
   /// @param id OpenGL texture ID.
@@ -95,25 +96,23 @@ public:
   /// @param name Name of the uniform array variable.
   /// @param vectors Vector of GLM 3D vectors to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformVec3Array(std::string_view name, const std::vector<glm::vec3> &vectors) const;
+  utils::Result<void> setUniformVec3Array(std::string_view name,
+                                          const std::vector<glm::vec3> &vectors) const;
 
   /// @brief Sets a uniform array of floats in the shader program.
   /// @param name Name of the uniform array variable.
   /// @param values Vector of float values to set.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> setUniformFloatArray(std::string_view name, const std::vector<float> &values) const;
+  utils::Result<void> setUniformFloatArray(std::string_view name,
+                                           const std::vector<float> &values) const;
 
   /// @brief Gets the ID of the shader program.
   /// @return OpenGL shader program ID.
-  inline uint32_t getProgramId() const noexcept {
-    return programId;
-  }
+  inline uint32_t getProgramId() const noexcept { return programId; }
 
   /// @brief Gets the name of the shader program.
   /// @return Name of the shader program.
-  inline std::string_view getName() const noexcept {
-    return name;
-  }
+  inline std::string_view getName() const noexcept { return name; }
 
 private:
   uint32_t programId; ///< OpenGL shader program ID.
