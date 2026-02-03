@@ -55,14 +55,14 @@ int main() {
                     "Light1",
                     glm::vec3(2.0f, 4.0f, 2.0f),
                     glm::vec3(1.0f, 1.0f, 1.0f),
-                    1.0f)
+                    2.0f)
                     .unwrap();
-  auto light2 = game_objects::GameObjectFactory::createLightGameObject(
-                    "Light2",
-                    glm::vec3(-2.0f, 4.0f, -2.0f),
-                    glm::vec3(1.0f, 1.0f, 1.0f),
-                    1.0f)
-                    .unwrap();
+  // auto light2 = game_objects::GameObjectFactory::createLightGameObject(
+  //                   "Light2",
+  //                   glm::vec3(-2.0f, 4.0f, -2.0f),
+  //                   glm::vec3(1.0f, 1.0f, 1.0f),
+  //                   1.0f)
+  //                   .unwrap();
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(
                           "MainCamera",
@@ -76,29 +76,27 @@ int main() {
 
   scene.addGameObject(std::move(gameObject)).unwrap();
   scene.addGameObject(std::move(light1)).unwrap();
-  scene.addGameObject(std::move(light2)).unwrap();
+  // scene.addGameObject(std::move(light2)).unwrap();
   auto cameraIndex = scene.addGameObject(std::move(cameraObject)).unwrap();
 
   while (!renderSystem.shouldClose()) {
     renderSystem.framePass(scene).unwrap();
 
-    // Update camera rotation based on look inputs
     auto camera = scene.getGameObject(cameraIndex).unwrap();
     auto inputHandler = renderSystem.inputHandler->get();
 
-    float sensitivity = 2.0f;
+    float sensitivity = 1.0f;
     float yaw = inputHandler->getAxisRaw("LookHorizontal").unwrap() * sensitivity;
     float pitch = inputHandler->getAxisRaw("LookVertical").unwrap() * sensitivity;
 
-    // Apply yaw rotation around world up axis
     glm::quat yawRotation = glm::angleAxis(glm::radians(yaw), glm::vec3(0.0f, 1.0f, 0.0f));
     glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), glm::vec3(1.0f, 0.0f, 0.0f));
     camera->transform.rotation = yawRotation * camera->transform.rotation * pitchRotation;
 
     float moveSpeed = 0.05f;
-    float vertical = inputHandler->getAxisRaw("Vertical").unwrap();
-    float horizontal = inputHandler->getAxisRaw("Horizontal").unwrap();
-    float updown = inputHandler->getAxisRaw("UpDown").unwrap();
+    float vertical = inputHandler->getAxis("Vertical").unwrap();
+    float horizontal = inputHandler->getAxis("Horizontal").unwrap();
+    float updown = inputHandler->getAxis("UpDown").unwrap();
     glm::vec3 forward = camera->transform.forward();
     glm::vec3 right = camera->transform.right();
     camera->transform.position += forward * vertical * moveSpeed;

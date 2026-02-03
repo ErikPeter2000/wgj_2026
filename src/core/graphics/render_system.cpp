@@ -30,15 +30,11 @@ using namespace proc_world;
 using namespace proc_world::graphics;
 
 RenderSystem::~RenderSystem() {
-  // Invalidate post-processor before clearing stores
-  // This ensures its material and mesh handles don't dangle
   if (postProcessor.enabled && postProcessor.postProcessFbo != 0) {
     glDeleteFramebuffers(1, &postProcessor.postProcessFbo);
   }
   postProcessor.enabled = false;
 
-  // Clear all stores while the GL context is still active.
-  // Order matters: clear dependent resources first
   meshStore = utils::ResourceStore<graphics::Mesh>(); // Meshes don't depend on anything
   materialStore = utils::ResourceStore<Material>();   // Materials depend on shaders and textures
   shaderStore = utils::ResourceStore<Shader>();       // Shaders can be cleared after materials
@@ -54,7 +50,7 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
       return utils::Result<void>(graphicsResult.error());
     }
 
-    graphics = std::move(graphicsResult.value());
+    graphics = graphicsResult.value();
 
     // Create post-process FBO
     auto fboResult = createPostProcessFbo(width, height);
@@ -116,6 +112,9 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
     graphics = std::move(graphicsResult.value());
   }
 
+  // Set framebuffer resize callback
+  PROPAGATE_ERROR(registerFramebufferResizeHandler(graphics, this, framebufferSizeCallback));
+
   return utils::Result<void>();
 }
 
@@ -132,19 +131,35 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   // Poll events
   PROPAGATE_ERROR(graphics.pollEvents());
 
+  // Handle resize
+  if (resizeRequest.pending) {
+    graphics.setSize(resizeRequest.width, resizeRequest.height);
+    if (postProcessor.enabled) {
+      PROPAGATE_ERROR(resizePostProcessor(static_cast<uint32_t>(resizeRequest.width), static_cast<uint32_t>(resizeRequest.height), postProcessor));
+    }
+    for (auto *gameObject : scene.getGameObjectsWithComponent<game_objects::Camera>()) {
+      if (auto camera = gameObject->getComponent<game_objects::Camera>()) {
+        if (resizeRequest.height > 0) {
+          camera->aspectRatio = static_cast<float>(resizeRequest.width) / static_cast<float>(resizeRequest.height);
+        }
+      }
+    }
+    resizeRequest.pending = false;
+  }
+
   // Process input
   if (inputHandler) {
     input::InputResponse inputResponse;
     PROPAGATE_ERROR(graphics.processInput(inputResponse));
     (*inputHandler)->update(deltaTime, inputResponse);
+  }
 
-    if (postProcessor.enabled) {
-      // Prepare post-process FBO
-      PROPAGATE_ERROR(graphics.preparePass(postProcessor.postProcessFbo, 0.1f, 0.1f, 0.1f, 1.0f));
-    } else {
-      // Prepare default framebuffer
-      PROPAGATE_ERROR(graphics.preparePass(0, 0.1f, 0.1f, 0.1f, 1.0f));
-    }
+  if (postProcessor.enabled) {
+    // Prepare post-process FBO
+    PROPAGATE_ERROR(graphics.preparePass(postProcessor.postProcessFbo, 0.1f, 0.1f, 0.1f, 1.0f));
+  } else {
+    // Prepare default framebuffer
+    PROPAGATE_ERROR(graphics.preparePass(0, 0.1f, 0.1f, 0.1f, 1.0f));
   }
 
   // Get camera component
@@ -166,6 +181,40 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   PROPAGATE_ERROR(graphics.swapBuffers());
 
   return utils::Result<void>();
+}
+
+utils::Result<void> RenderSystem::resizePostProcessor(uint32_t width, uint32_t height, PostProcessor &postProcessor) {
+  // Get material
+  auto materialResult = materialStore.get(postProcessor.postProcessMaterial);
+  PROPAGATE_ERROR(materialResult);
+  auto material = materialResult.value();
+
+  // Resize all materials
+  for (const utils::Handle<Texture> &textureHandle : material->textures) {
+    auto textureResult = textureStore.get(textureHandle);
+    PROPAGATE_ERROR(textureResult);
+    auto texture = textureResult.value();
+
+    // Resize texture
+    PROPAGATE_ERROR(TextureFactory::resizeTexture(*texture, width, height));
+  }
+
+  return utils::Result<void>();
+}
+
+void RenderSystem::framebufferSizeCallback(GLFWwindow *window, int width, int height) {
+  // Retrieve RenderSystem instance from window user pointer
+  RenderSystem *renderSystem = static_cast<RenderSystem *>(glfwGetWindowUserPointer(window));
+  if (renderSystem) {
+    renderSystem->resizeRequest.pending = true;
+    renderSystem->resizeRequest.width = width;
+    renderSystem->resizeRequest.height = height;
+  }
+}
+
+utils::Result<void> RenderSystem::registerFramebufferResizeHandler(Graphics &graphics, RenderSystem *renderSystem, GLFWframebuffersizefun callback) {
+  PROPAGATE_ERROR(graphics.setUserPointer(renderSystem));
+  return graphics.registerFramebufferSizeCallback(callback);
 }
 
 utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene) {

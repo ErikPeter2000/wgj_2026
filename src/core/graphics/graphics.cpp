@@ -104,3 +104,29 @@ utils::Result<void> Graphics::swapBuffers() {
     return utils::Result<void>("Window pointer is null");
   }
 }
+
+utils::Result<void> Graphics::registerFramebufferSizeCallback(GLFWframebuffersizefun callback) {
+  if (windowPtr) {
+    glfwSetFramebufferSizeCallback(windowPtr.get(), callback);
+    return utils::Result<void>();
+  } else {
+    return utils::Result<void>("Window pointer is null");
+  }
+}
+
+utils::Result<void> Graphics::setUserPointer(void *pointer) {
+  if (windowPtr) {
+    glfwSetWindowUserPointer(windowPtr.get(), pointer);
+    return utils::Result<void>();
+  } else {
+    return utils::Result<void>("Window pointer is null");
+  }
+}
+
+void Graphics::setSize(int width, int height) {
+  if (windowPtr) {
+    glfwSetWindowSize(windowPtr.get(), width, height);
+    windowSize = {width, height};
+    glViewport(0, 0, width, height);
+  }
+}

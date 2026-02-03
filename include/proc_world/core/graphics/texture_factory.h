@@ -7,12 +7,6 @@
 
 namespace proc_world::graphics {
 
-using TextureType = enum class TextureType : uint32_t {
-  RGB,
-  RGBA,
-  DEPTH,
-};
-
 /// @class TextureFactory
 /// @brief Factory class for creating Texture instances.
 class TextureFactory {
@@ -40,6 +34,13 @@ public:
   /// @param flip_vertical Whether to flip the texture vertically.
   /// @return Result containing the created Texture or an error message.
   static utils::Result<Texture> loadFromMemory(const unsigned char *data, uint32_t width, uint32_t height, uint8_t channels, std::string_view name, bool flip_vertical);
+
+  /// @brief Resizes an existing texture to new dimensions.
+  /// @param texture Reference to the Texture to resize.
+  /// @param newWidth New width of the texture.
+  /// @param newHeight New height of the texture.
+  /// @return Result indicating success or failure of the resize operation.
+  static utils::Result<void> resizeTexture(Texture &texture, uint32_t newWidth, uint32_t newHeight);
 };
 
 } // namespace proc_world::graphics

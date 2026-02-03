@@ -12,6 +12,14 @@
 
 namespace proc_world::graphics {
 
+/// @struct ResizeRequest
+/// @brief Stores information about a pending window resize request.
+struct ResizeRequest {
+  bool pending = false; ///< True if a resize is requested.
+  int width = 0;        ///< Requested window width.
+  int height = 0;       ///< Requested window height.
+};
+
 /// @class RenderSystem
 /// @brief Manages the overall rendering system, including resource stores.
 class RenderSystem {
@@ -58,6 +66,20 @@ private:
   PostProcessor postProcessor; ///< Post-processing system.
   float lastTime = 0.0f;       ///< Time of the last frame.
   float deltaTime = 0.0f;      ///< Time difference between the last two frames.
+  ResizeRequest resizeRequest; ///< Pending resize request.
+
+  /// @brief Utility to resize a framebuffer object (FBO) and associated textures.
+  /// @param width New width.
+  /// @param height New height.
+  /// @param fboId Framebuffer object ID to resize.
+  /// @return Result indicating success or failure of the resize operation.
+  utils::Result<void> resizePostProcessor(uint32_t width, uint32_t height, PostProcessor &postProcessor);
+
+  /// @brief GLFW framebuffer size callback.
+  static void framebufferSizeCallback(GLFWwindow* window, int width, int height);
+
+  /// @brief Registers the framebuffer size callback with the graphics window.
+  utils::Result<void> registerFramebufferResizeHandler(Graphics& graphics, RenderSystem* renderSystem, GLFWframebuffersizefun callback);
 
   /// @brief Draws the mesh associated with the given game object.
   /// @param gameObject The game object whose mesh is to be drawn.

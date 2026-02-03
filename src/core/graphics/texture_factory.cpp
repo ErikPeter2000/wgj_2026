@@ -47,7 +47,39 @@ utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width, uint32
       .channels = channels,
       .size = {width, height},
       .name = std::string(name),
+      .type = type,
   };
 
   return utils::Result<Texture>(std::move(texture));
+}
+
+utils::Result<void> TextureFactory::resizeTexture(Texture &texture, uint32_t newWidth, uint32_t newHeight) {
+  glBindTexture(GL_TEXTURE_2D, texture.id);
+
+  GLenum internalFormat;
+  GLenum format;
+  switch (texture.type) {
+    case TextureType::RGB:
+      internalFormat = GL_RGB;
+      format = GL_RGB;
+      break;
+    case TextureType::RGBA:
+      internalFormat = GL_RGBA;
+      format = GL_RGBA;
+      break;
+    case TextureType::DEPTH:
+      internalFormat = GL_DEPTH_COMPONENT;
+      format = GL_DEPTH_COMPONENT;
+      break;
+    default:
+      return utils::Result<void>("Unsupported texture type");
+  }
+
+  glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, newWidth, newHeight, 0, format, GL_UNSIGNED_BYTE, NULL);
+
+  glBindTexture(GL_TEXTURE_2D, 0);
+
+  texture.size = {newWidth, newHeight};
+
+  return utils::Result<void>();
 }

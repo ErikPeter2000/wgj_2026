@@ -10,96 +10,67 @@ void InputHandler::update(float dt, const InputResponse &response) {
   keyJustPressed.reset();
   mouseJustPressed.reset();
 
-  // Update key and mouse states
-  for (const auto &input : response.pressed) {
-    if (std::holds_alternative<KEY>(input)) {
-      size_t idx = static_cast<size_t>(std::get<KEY>(input));
-      if (!keyState[idx]) {
-        keyJustPressed.set(idx, true);
+  // Helper to update boolean states
+  auto updateBoolStates = [&](const std::vector<BooleanInput> &inputs, bool isPressed) {
+    for (const auto &input : inputs) {
+      if (std::holds_alternative<KEY>(input)) {
+        size_t idx = static_cast<size_t>(std::get<KEY>(input));
+        if (isPressed && !keyState[idx]) keyJustPressed.set(idx);
+        keyState.set(idx, isPressed);
+      } else if (std::holds_alternative<MOUSE_BUTTON>(input)) {
+        size_t idx = static_cast<size_t>(std::get<MOUSE_BUTTON>(input));
+        if (isPressed && !mouseState[idx]) mouseJustPressed.set(idx);
+        mouseState.set(idx, isPressed);
       }
-      keyState.set(idx, true);
-    } else if (std::holds_alternative<MOUSE_BUTTON>(input)) {
-      size_t idx = static_cast<size_t>(std::get<MOUSE_BUTTON>(input));
-      if (!mouseState[idx]) {
-        mouseJustPressed.set(idx, true);
-      }
-      mouseState.set(idx, true);
     }
-  }
-  for (const auto &input : response.released) {
-    if (std::holds_alternative<KEY>(input)) {
-      size_t idx = static_cast<size_t>(std::get<KEY>(input));
-      keyState.set(idx, false);
-    } else if (std::holds_alternative<MOUSE_BUTTON>(input)) {
-      size_t idx = static_cast<size_t>(std::get<MOUSE_BUTTON>(input));
-      mouseState.set(idx, false);
-    }
-  }
+  };
+
+  updateBoolStates(response.pressed, true);
+  updateBoolStates(response.released, false);
 
   // Update axes
   for (auto &[name, axis] : axes) {
-    float targetValue = 0.0f;
+    float target = 0.0f;
+    bool active = false;
 
-    // Boolean input bindings
-    if (axis.positiveBinding) {
-      if (isBooleanInputPressed(axis.positiveBinding.value())) {
-        targetValue = targetValue + axis.positiveBinding->scale;
-      }
+    // Accumulate target value from digital bindings
+    if (axis.positiveBinding && isBooleanInputPressed(*axis.positiveBinding)) {
+      target += axis.positiveBinding->scale;
+      active = true;
     }
-    if (axis.negativeBinding) {
-      if (isBooleanInputPressed(axis.negativeBinding.value())) {
-        targetValue = targetValue - axis.negativeBinding->scale;
-      }
-    }
-
-    // Clamp target value if clamping is enabled
-    if (axis.clamp) {
-      targetValue = std::clamp(targetValue, axis.min, axis.max);
+    if (axis.negativeBinding && isBooleanInputPressed(*axis.negativeBinding)) {
+      target -= axis.negativeBinding->scale;
+      active = true;
     }
 
-    // Continuous input binding
+    // Accumulate target value from continuous bindings
     if (axis.continuousBinding) {
-      const auto &binding = axis.continuousBinding.value();
-      float continuousValue = 0.0f;
-
+      const auto &binding = *axis.continuousBinding;
       if (std::holds_alternative<MOUSE_MOVE>(binding.input)) {
-        MOUSE_MOVE move = std::get<MOUSE_MOVE>(binding.input);
-        if (move == MOUSE_MOVE::MOVE_X) {
-          continuousValue = response.mouseDeltaX * binding.scale;
-        } else if (move == MOUSE_MOVE::MOVE_Y) {
-          continuousValue = response.mouseDeltaY * binding.scale;
-        }
-      }
-
-      targetValue = targetValue + continuousValue;
-
-      // Clamp after adding continuous input if clamping is enabled
-      if (axis.clamp) {
-        targetValue = std::clamp(targetValue, axis.min, axis.max);
+        float delta = (std::get<MOUSE_MOVE>(binding.input) == MOUSE_MOVE::MOVE_X) ? response.mouseDeltaX : response.mouseDeltaY;
+        float value = delta * binding.scale;
+        target += value;
+        if (std::abs(value) > 0.0f) active = true;
       }
     }
 
-    // Apply dead zone
-    if (std::abs(targetValue) < axis.deadZone) {
-      axis.rawValue = 0.0f;
-      axis.smoothedValue = 0.0f;
-    } else {
+    axis.rawValue = axis.clamp ? std::clamp(target, axis.min, axis.max) : target;
 
-      // Smooth the value
-      if (axis.smoothedValue < targetValue) {
-        axis.smoothedValue += axis.sensitivity * dt;
-        if (axis.smoothedValue > targetValue) {
-          axis.smoothedValue = targetValue;
-        }
-      } else if (axis.smoothedValue > targetValue) {
-        axis.smoothedValue -= axis.sensitivity * dt;
-        if (axis.smoothedValue < targetValue) {
-          axis.smoothedValue = targetValue;
-        }
+    // Movement towards rawValue (Smoothing)
+    float speed = active ? axis.sensitivity : axis.gravity;
+    if (speed > 0.0f) {
+      float diff = axis.rawValue - axis.smoothedValue;
+      float step = speed * dt;
+      if (std::abs(diff) <= step) {
+        axis.smoothedValue = axis.rawValue;
+      } else {
+        axis.smoothedValue += (diff > 0 ? 1.0f : -1.0f) * step;
       }
+    }
 
-      // Set raw value
-      axis.rawValue = targetValue;
+    // Snap to zero if inactive and within deadzone
+    if (!active && std::abs(axis.smoothedValue) < axis.deadZone) {
+      axis.smoothedValue = 0.0f;
     }
   }
 }

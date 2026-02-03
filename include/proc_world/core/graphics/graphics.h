@@ -54,6 +54,21 @@ public:
   /// @return Result indicating success or failure of the input processing operation.
   utils::Result<void> processInput(input::InputResponse &response);
 
+  /// @brief Registers a GLFW framebuffer size callback for this window.
+  /// @param callback The callback function to register.
+  /// @return Result indicating success or failure of the registration.
+  utils::Result<void> registerFramebufferSizeCallback(GLFWframebuffersizefun callback);
+
+  /// @brief Sets the user pointer for the GLFW window.
+  /// @param pointer The pointer to set.
+  /// @return Result indicating success or failure of the operation.
+  utils::Result<void> setUserPointer(void *pointer);
+
+  /// @brief Sets the window size.
+  /// @param width New width.
+  /// @param height New height.
+  void setSize(int width, int height);
+
   /// @brief Gets the window title.
   /// @return The window title as a string view.
   inline std::string_view getTitle() const noexcept { return windowTitle; }

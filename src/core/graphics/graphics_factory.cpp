@@ -2,6 +2,8 @@
 
 #include <glad/glad.h>
 
+#define LOCK_CURSOR
+
 using namespace proc_world;
 using namespace proc_world::graphics;
 
@@ -36,7 +38,11 @@ utils::Result<Graphics> GraphicsFactory::createGraphics(uint32_t width, uint32_t
 
   graphics.windowSize = {width, height};
   graphics.windowTitle = title;
+#ifdef LOCK_CURSOR
   glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+#else
+  graphics.lastMousePos = glm::dvec2(width / 2.0, height / 2.0);
+#endif
 
   // Initialize GLAD
   if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {

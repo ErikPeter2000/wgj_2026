@@ -55,6 +55,20 @@ public:
   /// @return Constant reference to the vector of light game object indices.
   inline const std::vector<size_t> &getLights() const { return lights; }
 
+  /// @brief Gets a list of game objects that have a component of type T.
+  /// @tparam T The type of component to filter by.
+  /// @return A vector of pointers to game objects that have the component.
+  template <ComponentType T>
+  std::vector<GameObject *> getGameObjectsWithComponent() {
+    std::vector<GameObject *> result;
+    for (auto &gameObject : gameObjects) {
+      if (gameObject->getComponent<T>()) {
+        result.push_back(gameObject.get());
+      }
+    }
+    return result;
+  }
+
 private:
   std::vector<std::unique_ptr<GameObject>> gameObjects; ///< List of game objects in the scene.
   std::optional<size_t> activeCameraIndex;              ///< Handle of the active camera game object.
