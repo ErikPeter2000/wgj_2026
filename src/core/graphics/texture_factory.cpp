@@ -62,6 +62,60 @@ utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width,
   return utils::Result<Texture>(std::move(texture));
 }
 
+utils::Result<Texture> TextureFactory::loadFromMemory(const unsigned char *data,
+                                                      uint32_t width,
+                                                      uint32_t height,
+                                                      uint8_t channels,
+                                                      std::string_view name,
+                                                      bool flip_vertical) {
+  // Generate texture store
+  uint32_t textureId;
+  glGenTextures(1, &textureId);
+  glBindTexture(GL_TEXTURE_2D, textureId);
+
+  // Define texture format based on number of channels
+  GLenum internalFormat;
+  GLenum format;
+  TextureType type;
+  switch (channels) {
+    case 3:
+      internalFormat = GL_RGB;
+      format = GL_RGB;
+      type = TextureType::RGB;
+      break;
+    case 4:
+      internalFormat = GL_RGBA;
+      format = GL_RGBA;
+      type = TextureType::RGBA;
+      break;
+    default:
+      return utils::Result<Texture>("Unsupported number of channels");
+  }
+
+  // Upload texture data
+  glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+
+  // Set texture parameters
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+  // Unbind texture
+  glBindTexture(GL_TEXTURE_2D, 0);
+
+  // Create Texture object around the GLFW texture
+  Texture texture = {
+      .id = textureId,
+      .channels = channels,
+      .size = {width, height},
+      .name = std::string(name),
+      .type = type,
+  };
+
+  return utils::Result<Texture>(std::move(texture));
+}
+
 utils::Result<void> TextureFactory::resizeTexture(Texture &texture, uint32_t newWidth, uint32_t newHeight) {
   // Bind the texture
   glBindTexture(GL_TEXTURE_2D, texture.id);

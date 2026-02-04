@@ -3,6 +3,9 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <vector>
+
+namespace proc_world::game_objects {
 
 /// @class Transform
 /// @brief Represents the position, rotation, and scale of a game object.
@@ -39,4 +42,14 @@ public:
   inline glm::vec3 up() const {
     return rotation * glm::vec3(0.0f, 1.0f, 0.0f);
   }
+
+  // @brief Creates a Transform from a 4x4 column-major matrix.
+  //
+  // This is useful when loading from glTF formats.
+  //
+  // @param matrixData Vector of 16 doubles representing the matrix.
+  // @return Transform instance.
+  static Transform fromMatrix(const std::vector<double> &matrixData);
 };
+
+}; // namespace proc_world::game_objects

@@ -199,7 +199,7 @@ utils::Result<void> MeshFactory::initEbo(Mesh &mesh) {
   glBindVertexArray(mesh.vao);
 
   // Check if EBO is already initialized
-  if (mesh.vbo != 0) {
+  if (mesh.ebo != 0) {
     return utils::Result<void>("EBO is already initialized");
   }
 

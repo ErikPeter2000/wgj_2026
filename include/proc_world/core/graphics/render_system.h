@@ -29,6 +29,10 @@ public:
   utils::ResourceStore<Material> materialStore;                     ///< Material store.
   utils::ResourceStore<graphics::Mesh> meshStore;                   ///< Mesh store.
   std::optional<std::unique_ptr<input::InputHandler>> inputHandler; ///< Input handler.
+  std::optional<utils::Handle<Shader>> defaultShaderHandle;         ///< Handle to the default shader.
+
+  /// @brief Constructor.
+  RenderSystem() = default;
 
   /// @brief Destructor - cleans up GL resources while context is still active.
   ~RenderSystem();
@@ -47,6 +51,14 @@ public:
   /// @brief Sets the input handler for processing input events.
   /// @param handler The input handler to set.
   void setInputHandler(input::InputHandler &&handler);
+
+  /// @brief Sets the default shader by adding it to the shader store and storing its handle.
+  /// @param shader The shader to set as the default.
+  inline utils::Handle<Shader> setDefaultShader(Shader &&shader) {
+    auto handle = shaderStore.add(std::move(shader));
+    defaultShaderHandle = handle;
+    return handle;
+  }
 
   /// @brief Performs a full frame pass.
   ///

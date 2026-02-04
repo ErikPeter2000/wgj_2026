@@ -19,12 +19,6 @@ public:
   /// @return Result containing the created Texture or an error message.
   static utils::Result<Texture> createEmptyTexture(uint32_t width, uint32_t height, TextureType type, std::string_view name);
 
-  /// @brief Loads a texture from a file.
-  /// @param filepath Path to the texture file.
-  /// @param flip_vertical Whether to flip the texture vertically.
-  /// @return Result containing the created Texture or an error message.
-  static utils::Result<Texture> loadFromFile(std::string_view filepath, bool flip_vertical);
-
   /// @brief Loads a texture from memory.
   /// @param data Pointer to the texture data in memory.
   /// @param width Width of the texture.

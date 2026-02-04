@@ -27,6 +27,9 @@ concept ComponentType = std::derived_from<T, Component>;
 ///
 class GameObject {
 public:
+  /// @brief Default constructor.
+  GameObject() = default;
+
   /// @brief Constructor with specified name.
   /// @param name Name of the game object.
   explicit GameObject(std::string_view name);

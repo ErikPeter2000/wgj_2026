@@ -233,11 +233,6 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
     return utils::Result<void>(std::format("Camera component not found on camera game object '{}'", cameraGameObject.name));
   }
 
-  // Retrieve mesh
-  auto meshResult = meshStore.get(meshRenderer->mesh);
-  PROPAGATE_ERROR(meshResult);
-  auto mesh = meshResult.value();
-
   // Retrieve material
   auto materialResult = materialStore.get(meshRenderer->material);
   PROPAGATE_ERROR(materialResult);
@@ -272,8 +267,13 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
   // Bind textures
   PROPAGATE_ERROR(bindMaterialTextures(*material, *shader));
 
-  // Draw mesh
-  PROPAGATE_ERROR(mesh->draw());
+  // Draw meshes
+  for (const auto &meshHandle : meshRenderer->meshes) {
+    auto meshResult = meshStore.get(meshHandle);
+    PROPAGATE_ERROR(meshResult);
+    auto mesh = meshResult.value();
+    PROPAGATE_ERROR(mesh->draw());
+  }
 
   // Check for GL errors
   GLenum err;

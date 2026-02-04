@@ -29,15 +29,29 @@ protected:
 /// @brief Component responsible for rendering a mesh with a material.
 class MeshRenderer : public Component {
 public:
-  utils::Handle<graphics::Mesh> mesh;         ///< Handle to the mesh to be rendered.
-  utils::Handle<graphics::Material> material; ///< Handle to the material used for rendering.
+  std::vector<utils::Handle<graphics::Mesh>> meshes; ///< Handle to the meshes to be rendered.
+  utils::Handle<graphics::Material> material;        ///< Handle to the material used for rendering.
 
-  /// @brief Constructs a MeshRenderer with optional mesh and material handles.
+  /// @brief Default constructor.
+  MeshRenderer() = default;
+
+  /// @brief Constructs a MeshRenderer with given meshes and material.
+  /// @param meshes Vector of mesh handles.
+  /// @param materialHandle Material handle.
+  MeshRenderer(std::vector<utils::Handle<graphics::Mesh>> &&meshes,
+               utils::Handle<graphics::Material> materialHandle)
+      : meshes(std::move(meshes)), material(materialHandle) {}
+
+  /// @brief Constructs a MeshRenderer with a single mesh and material.
   /// @param meshHandle Mesh handle.
   /// @param materialHandle Material handle.
   MeshRenderer(utils::Handle<graphics::Mesh> meshHandle,
                utils::Handle<graphics::Material> materialHandle)
-      : mesh(meshHandle), material(materialHandle) {}
+      : meshes({meshHandle}), material(materialHandle) {}
+
+  /// @brief Adds a mesh handle to the renderer.
+  /// @param meshHandle Mesh handle to add.
+  inline void addMesh(const utils::Handle<graphics::Mesh> &meshHandle) { meshes.push_back(meshHandle); }
 };
 
 /// @class Camera
