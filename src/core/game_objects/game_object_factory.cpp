@@ -2,7 +2,11 @@
 
 #include <glm/gtc/quaternion.hpp>
 
-#include "proc_world/core/game_objects/component.h" // Needed to resolve forward declaration
+#include "proc_world/core/game_objects/camera.h"
+#include "proc_world/core/game_objects/component.h"
+#include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/light.h"
+#include "proc_world/core/game_objects/mesh_renderer.h"
 
 using namespace proc_world;
 using namespace proc_world::game_objects;

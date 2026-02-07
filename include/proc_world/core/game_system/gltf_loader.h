@@ -5,14 +5,14 @@
 #include <vector>
 
 #include "proc_world/core/game_objects/scene.h"
+#include "proc_world/core/game_system/game_system.h"
 #include "proc_world/core/graphics/material.h"
 #include "proc_world/core/graphics/mesh.h"
-#include "proc_world/core/graphics/render_system.h"
 #include "proc_world/core/graphics/shader.h"
 #include "proc_world/core/utils/handle.h"
 #include "proc_world/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace proc_world::game_system {
 
 /// @class GltfLoader
 /// @brief Utility class for loading glTF 2.0 binary files.
@@ -27,15 +27,15 @@ public:
   /// @param renderSystem Reference to the RenderSystem where loaded asset data will be stored.
   /// @return Result containing the loaded Scene or an error message if loading fails.
   static utils::Result<game_objects::Scene> loadFromGltfBinary(std::string_view filePath,
-                                                               RenderSystem &renderSystem);
+                                                               game_system::GameSystem &renderSystem);
 
 private:
   /// @brief Loads a texture from a glTF model given its index.
   /// @param model The glTF model containing the texture.
   /// @param textureIndex The index of the texture to load.
   /// @return Result containing the loaded Texture or an error message if loading fails.
-  static utils::Result<Texture> loadTextureFromGltfModel(const tinygltf::Model &model,
-                                                         size_t textureIndex);
+  static utils::Result<graphics::Texture> loadTextureFromGltfModel(const tinygltf::Model &model,
+                                                                   size_t textureIndex);
 
   /// @brief Loads a material from a glTF model given its index.
   /// @param model The glTF model containing the material.
@@ -45,11 +45,11 @@ private:
   /// @param renderSystem Reference to the RenderSystem where loaded asset data will be stored.
   /// @param defaultShaderHandle Handle to a default Shader.
   /// @return Result containing the loaded Material or an error message if loading fails.
-  static utils::Result<Material> loadMaterialFromGltfModel(const tinygltf::Model &model,
-                                                           size_t materialIndex,
-                                                           const std::vector<utils::Handle<Texture>> &textureIndexMap,
-                                                           RenderSystem &renderSystem,
-                                                           utils::Handle<Shader> defaultShaderHandle);
+  static utils::Result<graphics::Material> loadMaterialFromGltfModel(const tinygltf::Model &model,
+                                                                     size_t materialIndex,
+                                                                     const std::vector<utils::Handle<graphics::Texture>> &textureIndexMap,
+                                                                     game_system::GameSystem &renderSystem,
+                                                                     utils::Handle<graphics::Shader> defaultShaderHandle);
 
   /// @brief Loads a material texture from a glTF material and texture info.
   ///
@@ -65,17 +65,17 @@ private:
   /// @return Result indicating success or failure of loading the material texture.
   static utils::Result<bool> loadMaterialTexture(const tinygltf::Material &gltfMaterial,
                                                  const tinygltf::TextureInfo &textureInfo,
-                                                 const std::vector<utils::Handle<Texture>> &textureIndexMap,
-                                                 RenderSystem &renderSystem,
-                                                 Material &material,
+                                                 const std::vector<utils::Handle<graphics::Texture>> &textureIndexMap,
+                                                 game_system::GameSystem &renderSystem,
+                                                 graphics::Material &material,
                                                  std::string_view uniformName);
 
   /// @brief Loads a mesh from a glTF model given a primitive.
   /// @param model The glTF model containing the primitive.
   /// @param primitive The glTF primitive containing the mesh data to load.
   /// @return Result containing the loaded Mesh or an error message if loading fails.
-  static utils::Result<Mesh> loadMeshFromGltfPrimitive(const tinygltf::Model &model,
-                                                       const tinygltf::Primitive &primitive);
+  static utils::Result<graphics::Mesh> loadMeshFromGltfPrimitive(const tinygltf::Model &model,
+                                                                 const tinygltf::Primitive &primitive);
 
   /// @brief Retrieves a pointer to the float data of a glTF accessor.
   /// @param model The glTF model containing the accessor.
@@ -86,4 +86,4 @@ private:
                                         const tinygltf::Accessor &accessor);
 };
 
-}; // namespace proc_world::graphics
+}; // namespace proc_world::game_system

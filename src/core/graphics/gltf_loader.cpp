@@ -1,4 +1,4 @@
-#include "proc_world/core/graphics/gltf_loader.h"
+#include "proc_world/core/game_system/gltf_loader.h"
 
 #include <glm/glm.hpp>
 #include <stdint.h>
@@ -9,9 +9,15 @@
 #include "proc_world/core/graphics/texture_factory.h"
 #include "proc_world/core/physics/physics_factory.h"
 
+#include "proc_world/core/game_objects/component.h"
+#include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/light.h"
+#include "proc_world/core/game_objects/mesh_renderer.h"
+#include "proc_world/core/game_objects/rigid_body.h"
+
 using namespace proc_world;
 using namespace proc_world::graphics;
-using namespace proc_world::game_objects;
+using namespace proc_world::game_system;
 
 const char *BASE_COLOR_TEXTURE_UNIFORM = "baseColorTexture";
 const char *BASE_COLOR_UNIFORM = "baseColor";
@@ -25,7 +31,7 @@ const char *ROUGHNESS_FACTOR_UNIFORM = "roughnessFactor";
 const int FLOATS_PER_VERTEX = 14;                   // POSITION 3 | UV 2 | NORMAL 3 | TANGENT 3 | BITANGENT 3
 const glm::vec3 ERROR_BASE_COLOR(1.0f, 0.0f, 1.0f); // Magenta for missing base color
 
-utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, RenderSystem &renderSystem) {
+utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, GameSystem &renderSystem) {
   tinygltf::TinyGLTF loader;
   tinygltf::Model model;
   std::string err;
@@ -36,13 +42,13 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
     // Handle warnings (e.g., log them)
   }
   if (!err.empty()) {
-    return utils::Result<Scene>("Failed to load glTF file: " + err);
+    return utils::Result<game_objects::Scene>("Failed to load glTF file: " + err);
   }
   if (!ret) {
-    return utils::Result<Scene>("Failed to parse glTF file.");
+    return utils::Result<game_objects::Scene>("Failed to parse glTF file.");
   }
 
-  Scene scene;
+  game_objects::Scene scene;
 
   // Load textures
   std::vector<utils::Handle<Texture>> textureIndexMap;
@@ -85,12 +91,12 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
   for (size_t i = 0; i < model.nodes.size(); ++i) {
     const tinygltf::Node &node = model.nodes[i];
 
-    GameObject gameObject(node.name);
+    game_objects::GameObject gameObject(node.name);
 
     // --- Transform ---
     if (!node.matrix.empty()) {
       // 4x4 column-major
-      gameObject.transform = Transform::fromMatrix(node.matrix);
+      gameObject.transform = game_objects::Transform::fromMatrix(node.matrix);
     } else {
       if (!node.translation.empty())
         gameObject.transform.position = glm::vec3(
@@ -115,10 +121,10 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
     // Mesh component
     if (node.mesh >= 0) {
       if (model.meshes[node.mesh].primitives.empty()) {
-        return utils::Result<Scene>(std::format("Mesh at index {} has no primitives.", node.mesh));
+        return utils::Result<game_objects::Scene>(std::format("Mesh at index {} has no primitives.", node.mesh));
       }
       if (model.meshes[node.mesh].primitives[0].material < 0) {
-        return utils::Result<Scene>(std::format("Mesh at index {} has no material assigned to its first primitive.", node.mesh));
+        return utils::Result<game_objects::Scene>(std::format("Mesh at index {} has no material assigned to its first primitive.", node.mesh));
       }
 
       // Material is the first material of the first primitive
@@ -130,7 +136,7 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
         meshes.push_back(meshHandle);
       }
 
-      auto addComponentResult = gameObject.addComponent<MeshRenderer>(std::move(meshes), material);
+      auto addComponentResult = gameObject.addComponent<game_objects::MeshRenderer>(std::move(meshes), material);
       PROPAGATE_ERROR(addComponentResult);
     }
 
@@ -151,12 +157,12 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
         }
 
         if (gltfLight.type == "point") {
-          auto addComponentResult = gameObject.addComponent<Light>(Light::Type::Point, color, intensity, range);
+          auto addComponentResult = gameObject.addComponent<game_objects::Light>(game_objects::Light::Type::Point, color, intensity, range);
           PROPAGATE_ERROR(addComponentResult);
         } else if (gltfLight.type == "spot") {
           float innerAngle = glm::degrees(static_cast<float>(gltfLight.spot.innerConeAngle));
           float outerAngle = glm::degrees(static_cast<float>(gltfLight.spot.outerConeAngle));
-          auto addComponentResult = gameObject.addComponent<Light>(Light::Type::Spot, color, intensity, range, innerAngle, outerAngle);
+          auto addComponentResult = gameObject.addComponent<game_objects::Light>(game_objects::Light::Type::Spot, color, intensity, range, innerAngle, outerAngle);
           PROPAGATE_ERROR(addComponentResult);
         }
       }
@@ -208,7 +214,7 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
 
         // Add physics component to game object if not static
         if (colliderType != "mesh") {
-          auto addComponentResult = gameObject.addComponent<RigidBody>(physicsObjectHandle);
+          auto addComponentResult = gameObject.addComponent<game_objects::RigidBody>(physicsObjectHandle);
           PROPAGATE_ERROR(addComponentResult);
         }
       }
@@ -216,7 +222,7 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
     PROPAGATE_ERROR(scene.addGameObject(std::move(gameObject)));
   }
 
-  return utils::Result<Scene>(std::move(scene));
+  return utils::Result<game_objects::Scene>(std::move(scene));
 }
 
 utils::Result<Texture> GltfLoader::loadTextureFromGltfModel(const tinygltf::Model &model, size_t textureIndex) {
@@ -238,7 +244,7 @@ utils::Result<Texture> GltfLoader::loadTextureFromGltfModel(const tinygltf::Mode
 utils::Result<Material> GltfLoader::loadMaterialFromGltfModel(const tinygltf::Model &model,
                                                               size_t materialIndex,
                                                               const std::vector<utils::Handle<Texture>> &textureIndexMap,
-                                                              RenderSystem &renderSystem,
+                                                              GameSystem &renderSystem,
                                                               utils::Handle<Shader> defaultShaderHandle) {
   if (materialIndex >= model.materials.size()) {
     return utils::Result<Material>("Material index out of bounds.");
@@ -289,7 +295,7 @@ utils::Result<bool> GltfLoader::loadMaterialTexture(
     const tinygltf::Material &gltfMaterial,
     const tinygltf::TextureInfo &textureInfo,
     const std::vector<utils::Handle<Texture>> &textureIndexMap,
-    RenderSystem &renderSystem,
+    GameSystem &renderSystem,
     Material &material,
     std::string_view uniformName) {
   // Check if texture index is valid

@@ -1,10 +1,14 @@
-#include "proc_world/core/graphics/render_system.h"
+#include "proc_world/core/game_system/game_system.h"
 
 #include <glad/glad.h>
 #include <variant>
 
+#include "proc_world/core/game_objects/camera.h"
 #include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/light.h"
+#include "proc_world/core/game_objects/mesh_renderer.h"
+#include "proc_world/core/game_objects/rigid_body.h"
 #include "proc_world/core/graphics/graphics_factory.h"
 #include "proc_world/core/graphics/material.h"
 #include "proc_world/core/graphics/mesh_factory.h"
@@ -28,9 +32,9 @@ const size_t MAX_LIGHTS = 16;
 const Color CLEAR_COLOR = {0.1f, 0.1f, 0.1f, 1.0f};
 
 using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace proc_world::game_system;
 
-RenderSystem::~RenderSystem() {
+GameSystem::~GameSystem() {
   // Clean up post-processor FBO
   if (postProcessor.enabled && postProcessor.postProcessFbo != 0) {
     glDeleteFramebuffers(1, &postProcessor.postProcessFbo);
@@ -39,18 +43,18 @@ RenderSystem::~RenderSystem() {
 
   // Clear resource stores in order of dependencies
   meshStore = utils::ResourceStore<graphics::Mesh>();
-  materialStore = utils::ResourceStore<Material>();
-  shaderStore = utils::ResourceStore<Shader>();
-  textureStore = utils::ResourceStore<Texture>();
+  materialStore = utils::ResourceStore<graphics::Material>();
+  shaderStore = utils::ResourceStore<graphics::Shader>();
+  textureStore = utils::ResourceStore<graphics::Texture>();
 }
 
-utils::Result<void> RenderSystem::init(uint32_t width,
-                                       uint32_t height,
-                                       std::string_view title,
-                                       bool postProcess,
-                                       bool physics) {
+utils::Result<void> GameSystem::init(uint32_t width,
+                                     uint32_t height,
+                                     std::string_view title,
+                                     bool postProcess,
+                                     bool physics) {
   // Create graphics context
-  auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
+  auto graphicsResult = graphics::GraphicsFactory::createGraphics(width, height, title);
   if (graphicsResult.hasError()) {
     return utils::Result<void>(graphicsResult.error());
   }
@@ -63,17 +67,17 @@ utils::Result<void> RenderSystem::init(uint32_t width,
     uint32_t postProcessFbo = fboResult.value();
 
     // Create and bind a color texture for the post-process FBO
-    auto colorTextureResult = TextureFactory::createEmptyTexture(width, height, TextureType::RGB, POST_PROCESS_COLOR_TEXTURE_NAME);
+    auto colorTextureResult = graphics::TextureFactory::createEmptyTexture(width, height, graphics::TextureType::RGB, POST_PROCESS_COLOR_TEXTURE_NAME);
     PROPAGATE_ERROR(colorTextureResult);
-    Texture colorTexture = colorTextureResult.value();
+    graphics::Texture colorTexture = colorTextureResult.value();
     glBindTexture(GL_TEXTURE_2D, colorTexture.id);
     glBindFramebuffer(GL_FRAMEBUFFER, postProcessFbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTexture.id, 0);
 
     // Create and bind a depth texture for the post-process FBO
-    auto depthTextureResult = TextureFactory::createEmptyTexture(width, height, TextureType::DEPTH, POST_PROCESS_DEPTH_TEXTURE_NAME);
+    auto depthTextureResult = graphics::TextureFactory::createEmptyTexture(width, height, graphics::TextureType::DEPTH, POST_PROCESS_DEPTH_TEXTURE_NAME);
     PROPAGATE_ERROR(depthTextureResult);
-    Texture depthTexture = depthTextureResult.value();
+    graphics::Texture depthTexture = depthTextureResult.value();
     glBindTexture(GL_TEXTURE_2D, depthTexture.id);
     glBindFramebuffer(GL_FRAMEBUFFER, postProcessFbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthTexture.id, 0);
@@ -83,7 +87,7 @@ utils::Result<void> RenderSystem::init(uint32_t width,
     auto depthTextureHandle = textureStore.add(std::move(depthTexture));
 
     // Create post-process shader
-    auto shaderResult = ShaderFactory::createShaderFromFiles(
+    auto shaderResult = graphics::ShaderFactory::createShaderFromFiles(
         POST_PROCESS_SHADER_NAME,
         POST_PROCESS_VERTEX_SHADER_PATH,
         POST_PROCESS_FRAGMENT_SHADER_PATH);
@@ -122,11 +126,11 @@ utils::Result<void> RenderSystem::init(uint32_t width,
   return utils::Result<void>();
 }
 
-void RenderSystem::setInputHandler(input::InputHandler &&handler) {
+void GameSystem::setInputHandler(input::InputHandler &&handler) {
   inputHandler = std::make_unique<input::InputHandler>(std::move(handler));
 }
 
-utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
+utils::Result<void> GameSystem::framePass(game_objects::Scene &scene) {
   // Update time
   float currentTime = graphics.getTime();
   deltaTime = currentTime - lastTime;
@@ -193,7 +197,7 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::physicsPass(game_objects::Scene &scene) {
+utils::Result<void> GameSystem::physicsPass(game_objects::Scene &scene) {
   if (physicsWorld) {
     PROPAGATE_ERROR((*physicsWorld)->update(deltaTime));
 
@@ -207,29 +211,29 @@ utils::Result<void> RenderSystem::physicsPass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::resizePostProcessor(uint32_t width, uint32_t height, PostProcessor &postProcessor) {
+utils::Result<void> GameSystem::resizePostProcessor(uint32_t width, uint32_t height, graphics::PostProcessor &postProcessor) {
   // Get post-process material
   auto materialResult = materialStore.get(postProcessor.postProcessMaterial);
   PROPAGATE_ERROR(materialResult);
   auto material = materialResult.value();
 
   // Resize all textures
-  for (const utils::Handle<Texture> &textureHandle : material->textures) {
+  for (const utils::Handle<graphics::Texture> &textureHandle : material->textures) {
     // Get texture
     auto textureResult = textureStore.get(textureHandle);
     PROPAGATE_ERROR(textureResult);
     auto texture = textureResult.value();
 
     // Resize texture
-    PROPAGATE_ERROR(TextureFactory::resizeTexture(*texture, width, height));
+    PROPAGATE_ERROR(graphics::TextureFactory::resizeTexture(*texture, width, height));
   }
 
   return utils::Result<void>();
 }
 
-void RenderSystem::framebufferSizeCallback(GLFWwindow *window, int width, int height) {
+void GameSystem::framebufferSizeCallback(GLFWwindow *window, int width, int height) {
   // Retrieve RenderSystem instance from window user pointer
-  RenderSystem *renderSystem = static_cast<RenderSystem *>(glfwGetWindowUserPointer(window));
+  GameSystem *renderSystem = static_cast<GameSystem *>(glfwGetWindowUserPointer(window));
   if (renderSystem) {
     // Set resize request
     renderSystem->resizeRequest.pending = true;
@@ -238,12 +242,12 @@ void RenderSystem::framebufferSizeCallback(GLFWwindow *window, int width, int he
   }
 }
 
-utils::Result<void> RenderSystem::registerFramebufferResizeHandler(Graphics &graphics, RenderSystem *renderSystem, GLFWframebuffersizefun callback) {
+utils::Result<void> GameSystem::registerFramebufferResizeHandler(graphics::Graphics &graphics, GameSystem *renderSystem, GLFWframebuffersizefun callback) {
   PROPAGATE_ERROR(graphics.setUserPointer(renderSystem));
   return graphics.registerFramebufferSizeCallback(callback);
 }
 
-utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene) {
+utils::Result<void> GameSystem::drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene) {
   // Get MeshRenderer component
   auto meshRenderer = gameObject.getComponent<game_objects::MeshRenderer>();
   if (!meshRenderer) {
@@ -309,7 +313,7 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::drawPostProcess(PostProcessor &postProcessor) {
+utils::Result<void> GameSystem::drawPostProcess(graphics::PostProcessor &postProcessor) {
   // Prepare default framebuffer for post-processing
   PROPAGATE_ERROR(graphics.preparePass(0, CLEAR_COLOR));
 
@@ -344,17 +348,17 @@ utils::Result<void> RenderSystem::drawPostProcess(PostProcessor &postProcessor) 
   return utils::Result<void>();
 }
 
-utils::Result<Mesh> RenderSystem::createScreenQuad() {
-  return MeshFactory::createQuadMesh();
+utils::Result<graphics::Mesh> GameSystem::createScreenQuad() {
+  return graphics::MeshFactory::createQuadMesh();
 }
 
-utils::Result<uint32_t> RenderSystem::createPostProcessFbo(uint32_t width, uint32_t height) {
+utils::Result<uint32_t> GameSystem::createPostProcessFbo(uint32_t width, uint32_t height) {
   uint32_t fboID;
   glGenFramebuffers(1, &fboID);
   return utils::Result<uint32_t>(fboID);
 }
 
-utils::Result<void> RenderSystem::bindMaterialTextures(const Material &material, const Shader &shader) {
+utils::Result<void> GameSystem::bindMaterialTextures(const graphics::Material &material, const graphics::Shader &shader) {
   for (size_t i = 0; i < material.textures.size(); ++i) {
     // Get texture
     auto textureHandle = material.textures[i];
@@ -368,7 +372,7 @@ utils::Result<void> RenderSystem::bindMaterialTextures(const Material &material,
   return utils::Result<void>();
 }
 
-utils::Result<void> RenderSystem::bindLightsToShader(Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject) {
+utils::Result<void> GameSystem::bindLightsToShader(graphics::Shader &shader, game_objects::Scene &scene, game_objects::GameObject &cameraGameObject) {
   // Get light game objects
   const auto &lightIndices = scene.getLights();
   size_t numLights = std::min(lightIndices.size(), MAX_LIGHTS);

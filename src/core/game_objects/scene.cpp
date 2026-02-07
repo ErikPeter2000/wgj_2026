@@ -1,6 +1,9 @@
 #include "proc_world/core/game_objects/scene.h"
 
+#include "proc_world/core/game_objects/camera.h"
 #include "proc_world/core/game_objects/component.h"
+#include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/light.h"
 
 using namespace proc_world;
 using namespace proc_world::game_objects;
@@ -12,7 +15,7 @@ utils::Result<GameObject *> Scene::getGameObject(size_t index) {
   return utils::Result<GameObject *>(gameObjects[index].get());
 }
 
- utils::Result<const GameObject *> Scene::getGameObjectConst(size_t index) const {
+utils::Result<const GameObject *> Scene::getGameObjectConst(size_t index) const {
   if (index >= gameObjects.size()) {
     return utils::Result<const GameObject *>(std::format("GameObject index {} out of bounds (size: {})", index, gameObjects.size()));
   }

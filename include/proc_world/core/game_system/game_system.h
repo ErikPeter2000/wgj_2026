@@ -12,7 +12,7 @@
 #include "proc_world/core/utils/resource_store.h"
 #include "proc_world/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace proc_world::game_system {
 
 /// @struct ResizeRequest
 /// @brief Stores information about a pending window resize request.
@@ -23,22 +23,22 @@ struct ResizeRequest {
 };
 
 /// @class RenderSystem
-/// @brief Manages the overall rendering system, including resource stores.
-class RenderSystem {
+/// @brief Manages the overall game and rendering system, including resource stores.
+class GameSystem {
 public:
-  utils::ResourceStore<Texture> textureStore;                         ///< Texture store.
-  utils::ResourceStore<Shader> shaderStore;                           ///< Shader program store.
-  utils::ResourceStore<Material> materialStore;                       ///< Material store.
+  utils::ResourceStore<graphics::Texture> textureStore;               ///< Texture store.
+  utils::ResourceStore<graphics::Shader> shaderStore;                 ///< Shader program store.
+  utils::ResourceStore<graphics::Material> materialStore;             ///< Material store.
   utils::ResourceStore<graphics::Mesh> meshStore;                     ///< Mesh store.
   std::optional<std::unique_ptr<input::InputHandler>> inputHandler;   ///< Input handler.
   std::optional<std::unique_ptr<physics::PhysicsWorld>> physicsWorld; ///< Physics world.
-  std::optional<utils::Handle<Shader>> defaultShaderHandle;           ///< Handle to the default shader.
+  std::optional<utils::Handle<graphics::Shader>> defaultShaderHandle; ///< Handle to the default shader.
 
   /// @brief Constructor.
-  RenderSystem() = default;
+  GameSystem() = default;
 
   /// @brief Destructor - cleans up GL resources while context is still active.
-  ~RenderSystem();
+  ~GameSystem();
 
   /// @brief Initializes the graphics system.
   /// @param width Width of the window.
@@ -58,7 +58,8 @@ public:
 
   /// @brief Sets the default shader by adding it to the shader store and storing its handle.
   /// @param shader The shader to set as the default.
-  inline utils::Handle<Shader> setDefaultShader(Shader &&shader) {
+  inline utils::Handle<graphics::Shader> setDefaultShader(graphics::
+                                                              Shader &&shader) {
     auto handle = shaderStore.add(std::move(shader));
     defaultShaderHandle = handle;
     return handle;
@@ -87,11 +88,11 @@ public:
   }
 
 private:
-  Graphics graphics;           ///< Graphics context.
-  PostProcessor postProcessor; ///< Post-processing system.
-  float lastTime = 0.0f;       ///< Time of the last frame.
-  float deltaTime = 0.0f;      ///< Time difference between the last two frames.
-  ResizeRequest resizeRequest; ///< Pending resize request.
+  graphics::Graphics graphics;           ///< Graphics context.
+  graphics::PostProcessor postProcessor; ///< Post-processing system.
+  float lastTime = 0.0f;                 ///< Time of the last frame.
+  float deltaTime = 0.0f;                ///< Time difference between the last two frames.
+  ResizeRequest resizeRequest;           ///< Pending resize request.
 
   /// @brief Utility to resize a framebuffer object (FBO) and associated textures.
   /// @param width New width.
@@ -100,7 +101,7 @@ private:
   /// @return Result indicating success or failure of the resize operation.
   utils::Result<void> resizePostProcessor(uint32_t width,
                                           uint32_t height,
-                                          PostProcessor &postProcessor);
+                                          graphics::PostProcessor &postProcessor);
 
   /// @brief GLFW framebuffer size callback.
   /// @param window The GLFW window.
@@ -112,8 +113,8 @@ private:
   /// @param graphics The graphics context.
   /// @param renderSystem Pointer to the RenderSystem instance.
   /// @param callback The callback function to register.
-  utils::Result<void> registerFramebufferResizeHandler(Graphics &graphics,
-                                                       RenderSystem *renderSystem,
+  utils::Result<void> registerFramebufferResizeHandler(graphics::Graphics &graphics,
+                                                       GameSystem *renderSystem,
                                                        GLFWframebuffersizefun callback);
 
   /// @brief Draws the mesh associated with the given game object.
@@ -130,7 +131,7 @@ private:
   /// @param scene Scene containing light sources.
   /// @param cameraGameObject Camera game object for view position.
   /// @return Result indicating success or failure of the operation.
-  utils::Result<void> bindLightsToShader(Shader &shader,
+  utils::Result<void> bindLightsToShader(graphics::Shader &shader,
                                          game_objects::Scene &scene,
                                          game_objects::GameObject &cameraGameObject);
 
@@ -138,11 +139,11 @@ private:
   /// @param postProcessor Post-processor containing the post-process material, mesh and frame
   ///        buffer.
   /// @return Result indicating success or failure of the post-process draw operation.
-  utils::Result<void> drawPostProcess(PostProcessor &postProcessor);
+  utils::Result<void> drawPostProcess(graphics::PostProcessor &postProcessor);
 
   /// @brief Creates a screen-aligned quad mesh.
   /// @return Result containing the created mesh.
-  utils::Result<Mesh> createScreenQuad();
+  utils::Result<graphics::Mesh> createScreenQuad();
 
   /// @brief Sets up post-processing framebuffer object (FBO).
   /// @param width Width of the FBO.
@@ -154,7 +155,7 @@ private:
   /// @param material Material whose textures are to be bound.
   /// @param shader Shader to bind the textures to.
   /// @return Result indicating success or failure of the texture binding operation.
-  utils::Result<void> bindMaterialTextures(const Material &material, const Shader &shader);
+  utils::Result<void> bindMaterialTextures(const graphics::Material &material, const graphics::Shader &shader);
 };
 
-} // namespace proc_world::graphics
+} // namespace proc_world::game_system

@@ -2,15 +2,16 @@
 #include <stdint.h>
 
 #include "proc_world/core/game_objects/game_object_factory.h"
-#include "proc_world/core/graphics/gltf_loader.h"
-#include "proc_world/core/graphics/render_system.h"
+#include "proc_world/core/game_objects/light.h"
+#include "proc_world/core/game_system/game_system.h"
+#include "proc_world/core/game_system/gltf_loader.h"
 #include "proc_world/core/graphics/shader_factory.h"
 #include "proc_world/core/input/input_handler_factory.h"
 
 using namespace proc_world;
 
 int main() {
-  graphics::RenderSystem renderSystem;
+  game_system::GameSystem renderSystem;
   renderSystem.init(800, 600, "DevAppWindow", false, true).unwrap();
 
   input::InputHandler inputHandler = input::InputHandlerFactory::createDefaultInputHandler();
@@ -23,7 +24,7 @@ int main() {
                        .unwrap();
   auto litShaderHandle = renderSystem.setDefaultShader(std::move(litShader));
 
-  auto scene = graphics::GltfLoader::loadFromGltfBinary("assets/models/proc_world.glb", renderSystem).unwrap();
+  auto scene = game_system::GltfLoader::loadFromGltfBinary("assets/models/proc_world.glb", renderSystem).unwrap();
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(
                           "MainCamera",
