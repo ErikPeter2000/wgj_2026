@@ -17,25 +17,14 @@ PhysicsWorld::PhysicsWorld() {
   world->setGravity(btVector3(0, -9.81f, 0));
 }
 
-PhysicsWorld::~PhysicsWorld() {
-  if (!world)
-    return;
-
-  for (int i = world->getNumCollisionObjects() - 1; i >= 0; --i) {
-    btCollisionObject *obj = world->getCollisionObjectArray()[i];
-    btRigidBody *body = btRigidBody::upcast(obj);
-
-    if (body && body->getMotionState())
-      delete body->getMotionState();
-
-    world->removeCollisionObject(obj);
-    delete obj;
-  }
-}
-
 utils::Result<utils::Handle<PhysicsObject>> PhysicsWorld::addPhysicsObject(PhysicsObject &&physicsObject) {
   if (!world) {
     return utils::Result<utils::Handle<PhysicsObject>>(std::string("Physics world not initialized"));
+  }
+
+  // Add rigid body to the Bullet world before storing
+  if (physicsObject.rigidBody) {
+    world->addRigidBody(physicsObject.rigidBody);
   }
 
   auto handle = physicsObjects.add(std::move(physicsObject));
@@ -50,6 +39,10 @@ utils::Result<void> PhysicsWorld::update(float dt) {
   if (!world) {
     return utils::Result<void>(std::string("Physics world not initialized"));
   }
-  world->stepSimulation(dt);
+  if (enabled) {
+    // Use fixed timestep with sub-stepping for stable simulation
+    // maxSubSteps=10, fixedTimeStep=1/60 ensures stability even with variable framerates
+    world->stepSimulation(dt, 10, 1.0f / 60.0f);
+  }
   return utils::Result<void>();
 }

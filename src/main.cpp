@@ -27,7 +27,7 @@ int main() {
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(
                           "MainCamera",
-                          glm::vec3(0.0f, 0.0f, 1.5f),
+                          glm::vec3(0.0f, 1.0f, 0.0f),
                           glm::vec3(0.0f, 0.0f, -1.0f),
                           60.0f,
                           800.0f / 600.0f,
@@ -55,6 +55,10 @@ int main() {
     auto camera = scene.getGameObject(cameraIndex).unwrap();
     auto inputHandler = renderSystem.inputHandler->get();
 
+    if (inputHandler->getKey(input::KEY::P)) {
+      (*renderSystem.physicsWorld)->enabled = !(*renderSystem.physicsWorld)->enabled;
+    }
+
     float sensitivity = 1.0f;
     float yaw = -inputHandler->getAxisRawValue("LookHorizontal").unwrap() * sensitivity;
     float pitch = -inputHandler->getAxisRawValue("LookVertical").unwrap() * sensitivity;
@@ -75,7 +79,6 @@ int main() {
 
     auto torch = scene.getGameObject(torchIndex).unwrap();
     torch->transform.position = camera->transform.position;
-
     torch->transform.rotation = glm::slerp(torch->transform.rotation, camera->transform.rotation, 0.3f);
   }
 

@@ -1,6 +1,7 @@
 #include "proc_world/core/physics/physics_factory.h"
 
 #include <btBulletDynamicsCommon.h>
+#include <glm/gtc/quaternion.hpp>
 #include <memory>
 #include <string_view>
 #include <vector>
@@ -8,43 +9,59 @@
 using namespace proc_world;
 using namespace proc_world::physics;
 
-utils::Result<PhysicsObject> PhysicsFactory::createBoxPhysicsObject(float width, float height, float depth, float mass) {
+utils::Result<PhysicsObject> PhysicsFactory::createBoxPhysicsObject(float width, float height, float depth, float mass, const game_objects::Transform &transform) {
   auto shape = new btBoxShape(btVector3(width / 2.0f, height / 2.0f, depth / 2.0f));
   btVector3 inertia(0, 0, 0);
   if (mass > 0.0f) {
     shape->calculateLocalInertia(mass, inertia);
   }
 
-  auto *motionState = new btDefaultMotionState();
+  // Initialize motion state with the transform's position and rotation
+  btTransform startTransform;
+  startTransform.setOrigin(btVector3(transform.position.x, transform.position.y, transform.position.z));
+  startTransform.setRotation(btQuaternion(transform.rotation.x, transform.rotation.y, transform.rotation.z, transform.rotation.w));
+  auto *motionState = new btDefaultMotionState(startTransform);
   auto *body = new btRigidBody(mass, motionState, shape, inertia);
+  body->setLinearVelocity(btVector3(0, 0, 0));
+  body->setAngularVelocity(btVector3(0, 0, 0));
   return PhysicsObject(shape, body, motionState);
 }
 
-utils::Result<PhysicsObject> PhysicsFactory::createSpherePhysicsObject(float radius, float mass) {
+utils::Result<PhysicsObject> PhysicsFactory::createSpherePhysicsObject(float radius, float mass, const game_objects::Transform &transform) {
   auto shape = new btSphereShape(radius);
   btVector3 inertia(0, 0, 0);
   if (mass > 0.0f) {
     shape->calculateLocalInertia(mass, inertia);
   }
 
-  auto *motionState = new btDefaultMotionState();
+  btTransform startTransform;
+  startTransform.setOrigin(btVector3(transform.position.x, transform.position.y, transform.position.z));
+  startTransform.setRotation(btQuaternion(transform.rotation.x, transform.rotation.y, transform.rotation.z, transform.rotation.w));
+  auto *motionState = new btDefaultMotionState(startTransform);
   auto *body = new btRigidBody(mass, motionState, shape, inertia);
+  body->setLinearVelocity(btVector3(0, 0, 0));
+  body->setAngularVelocity(btVector3(0, 0, 0));
   return PhysicsObject(shape, body, motionState);
 }
 
-utils::Result<PhysicsObject> PhysicsFactory::createCapsulePhysicsObject(float radius, float height, float mass) {
+utils::Result<PhysicsObject> PhysicsFactory::createCapsulePhysicsObject(float radius, float height, float mass, const game_objects::Transform &transform) {
   auto shape = new btCapsuleShape(radius, height);
   btVector3 inertia(0, 0, 0);
   if (mass > 0.0f) {
     shape->calculateLocalInertia(mass, inertia);
   }
 
-  auto *motionState = new btDefaultMotionState();
+  btTransform startTransform;
+  startTransform.setOrigin(btVector3(transform.position.x, transform.position.y, transform.position.z));
+  startTransform.setRotation(btQuaternion(transform.rotation.x, transform.rotation.y, transform.rotation.z, transform.rotation.w));
+  auto *motionState = new btDefaultMotionState(startTransform);
   auto *body = new btRigidBody(mass, motionState, shape, inertia);
+  body->setLinearVelocity(btVector3(0, 0, 0));
+  body->setAngularVelocity(btVector3(0, 0, 0));
   return PhysicsObject(shape, body, motionState);
 }
 
-utils::Result<PhysicsObject> PhysicsFactory::createStaticMeshPhysicsObject(std::vector<graphics::Mesh *> meshes, std::string_view positionAttributeName) {
+utils::Result<PhysicsObject> PhysicsFactory::createStaticMeshPhysicsObject(std::vector<graphics::Mesh *> meshes, std::string_view positionAttributeName, const game_objects::Transform &transform) {
   auto triangleMesh = std::make_unique<btTriangleMesh>();
 
   for (graphics::Mesh *mesh : meshes) {
@@ -81,6 +98,9 @@ utils::Result<PhysicsObject> PhysicsFactory::createStaticMeshPhysicsObject(std::
   }
 
   auto shape = new btBvhTriangleMeshShape(triangleMesh.release(), true);
+  btTransform startTransform;
+  startTransform.setOrigin(btVector3(transform.position.x, transform.position.y, transform.position.z));
+  startTransform.setRotation(btQuaternion(transform.rotation.x, transform.rotation.y, transform.rotation.z, transform.rotation.w));
   auto *body = new btRigidBody(0.0f, nullptr, shape);
   return PhysicsObject(shape, body);
 }

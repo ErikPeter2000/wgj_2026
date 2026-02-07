@@ -15,8 +15,10 @@ typedef btRigidBody RigidBody;
 
 class PhysicsWorld {
 public:
+  bool enabled = true;
+
   PhysicsWorld();
-  ~PhysicsWorld();
+  ~PhysicsWorld() = default;
 
   utils::Result<utils::Handle<PhysicsObject>> addPhysicsObject(PhysicsObject &&physicsObject);
 

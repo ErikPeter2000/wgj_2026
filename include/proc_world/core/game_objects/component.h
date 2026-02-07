@@ -3,6 +3,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <vector>
 
 #include "proc_world/core/graphics/material.h"
 #include "proc_world/core/graphics/mesh.h"
@@ -138,5 +139,25 @@ public:
   /// @return Result indicating success or failure of the update operation.
   utils::Result<void> updateFromPhysics(physics::PhysicsWorld &physicsWorld);
 };
+
+// class GenericComponent : public Component {
+// public:
+//   using ComponentCallback = std::function<void(graphics::RenderSystem &)>;
+//
+//   ComponentCallback callback; ///< Callback function for custom rendering logic.
+//
+//   /// @brief Constructs a GenericComponent with the given render callback.
+//   /// @param renderCallback Callback function for custom rendering logic.
+//   GenericComponent(GameObject *owner, ComponentCallback renderCallback)
+//       : Component(owner), callback(std::move(renderCallback)) {}
+//
+//   /// @brief Executes the callback for this component.
+//   /// @param renderSystem The render system to pass to the callback.
+//   void execute(graphics::RenderSystem &renderSystem) {
+//     if (callback) {
+//       callback(renderSystem);
+//     }
+//   }
+// };
 
 } // namespace proc_world::game_objects

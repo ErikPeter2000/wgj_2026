@@ -179,11 +179,11 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
             auto width = static_cast<float>(dimensions.Get(0).Get<double>());
             auto height = static_cast<float>(dimensions.Get(1).Get<double>());
             auto depth = static_cast<float>(dimensions.Get(2).Get<double>());
-            return physics::PhysicsFactory::createBoxPhysicsObject(width, height, depth, 1.0f);
+            return physics::PhysicsFactory::createBoxPhysicsObject(width, height, depth, 1.0f, gameObject.transform);
           } else if (colliderType == "sphere") {
-            return physics::PhysicsFactory::createSpherePhysicsObject(0.5f, 1.0f);
+            return physics::PhysicsFactory::createSpherePhysicsObject(0.5f, 1.0f, gameObject.transform);
           } else if (colliderType == "capsule") {
-            return physics::PhysicsFactory::createCapsulePhysicsObject(0.5f, 1.0f, 0.0f);
+            return physics::PhysicsFactory::createCapsulePhysicsObject(0.5f, 1.0f, 1.0f, gameObject.transform);
           } else if (colliderType == "mesh") {
             std::vector<Mesh *> meshes;
             meshes.reserve(meshIndexMap[node.mesh].size());
@@ -194,7 +194,7 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
               }
               meshes.push_back(meshResult.value());
             }
-            return physics::PhysicsFactory::createStaticMeshPhysicsObject(meshes, "POSITION");
+            return physics::PhysicsFactory::createStaticMeshPhysicsObject(meshes, "POSITION", gameObject.transform);
           } else {
             return utils::Result<physics::PhysicsObject>("Unsupported collider type: " + colliderType);
           }
