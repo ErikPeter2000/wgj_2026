@@ -66,7 +66,7 @@ public:
       return utils::Result<void>("Component of this type already exists in the GameObject.");
     }
 
-    auto component = std::make_unique<T>(std::forward<Args>(args)...);
+    auto component = std::make_unique<T>(this, std::forward<Args>(args)...);
     components.emplace_back(std::move(component));
     return {};
   }
@@ -74,6 +74,9 @@ public:
   /// @brief Locks the components of the game object, preventing further additions.
   inline void lockComponents() {
     componentsLocked = true;
+    for (auto &component : components) {
+      component->setOwner(this);
+    }
   }
 
   /// @brief Checks if the components of the game object are locked.

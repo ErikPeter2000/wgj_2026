@@ -7,6 +7,8 @@
 #include "proc_world/core/graphics/shader.h"
 #include "proc_world/core/graphics/texture.h"
 #include "proc_world/core/input/input_handler.h"
+#include "proc_world/core/physics/physics_world.h"
+#include "proc_world/core/utils/handle.h"
 #include "proc_world/core/utils/resource_store.h"
 #include "proc_world/core/utils/result.h"
 
@@ -24,12 +26,13 @@ struct ResizeRequest {
 /// @brief Manages the overall rendering system, including resource stores.
 class RenderSystem {
 public:
-  utils::ResourceStore<Texture> textureStore;                       ///< Texture store.
-  utils::ResourceStore<Shader> shaderStore;                         ///< Shader program store.
-  utils::ResourceStore<Material> materialStore;                     ///< Material store.
-  utils::ResourceStore<graphics::Mesh> meshStore;                   ///< Mesh store.
-  std::optional<std::unique_ptr<input::InputHandler>> inputHandler; ///< Input handler.
-  std::optional<utils::Handle<Shader>> defaultShaderHandle;         ///< Handle to the default shader.
+  utils::ResourceStore<Texture> textureStore;                         ///< Texture store.
+  utils::ResourceStore<Shader> shaderStore;                           ///< Shader program store.
+  utils::ResourceStore<Material> materialStore;                       ///< Material store.
+  utils::ResourceStore<graphics::Mesh> meshStore;                     ///< Mesh store.
+  std::optional<std::unique_ptr<input::InputHandler>> inputHandler;   ///< Input handler.
+  std::optional<std::unique_ptr<physics::PhysicsWorld>> physicsWorld; ///< Physics world.
+  std::optional<utils::Handle<Shader>> defaultShaderHandle;           ///< Handle to the default shader.
 
   /// @brief Constructor.
   RenderSystem() = default;
@@ -46,7 +49,8 @@ public:
   utils::Result<void> init(uint32_t width,
                            uint32_t height,
                            std::string_view title,
-                           bool postProcess = false);
+                           bool postProcess = false,
+                           bool physics = false);
 
   /// @brief Sets the input handler for processing input events.
   /// @param handler The input handler to set.
@@ -73,6 +77,8 @@ public:
   ///
   /// @return Result indicating success or failure of the frame pass.
   utils::Result<void> framePass(game_objects::Scene &scene);
+
+  utils::Result<void> physicsPass(game_objects::Scene &scene);
 
   /// @brief Returns whether the window should close.
   /// @return True if the window should close, false otherwise.

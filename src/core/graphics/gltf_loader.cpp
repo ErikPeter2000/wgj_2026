@@ -7,6 +7,7 @@
 
 #include "proc_world/core/graphics/mesh_factory.h"
 #include "proc_world/core/graphics/texture_factory.h"
+#include "proc_world/core/physics/physics_factory.h"
 
 using namespace proc_world;
 using namespace proc_world::graphics;
@@ -111,22 +112,29 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
             node.scale[2]);
     }
 
-    // --- Mesh attachment ---
+    // Mesh component
     if (node.mesh >= 0) {
-      // Material is the first material of the first primitive for now
+      if (model.meshes[node.mesh].primitives.empty()) {
+        return utils::Result<Scene>(std::format("Mesh at index {} has no primitives.", node.mesh));
+      }
+      if (model.meshes[node.mesh].primitives[0].material < 0) {
+        return utils::Result<Scene>(std::format("Mesh at index {} has no material assigned to its first primitive.", node.mesh));
+      }
+
+      // Material is the first material of the first primitive
       size_t materialIndex = model.meshes[node.mesh].primitives[0].material;
       utils::Handle<Material> material = materialIndexMap[materialIndex];
 
-      MeshRenderer renderer;
+      std::vector<utils::Handle<Mesh>> meshes;
       for (const utils::Handle<Mesh> &meshHandle : meshIndexMap[node.mesh]) {
-        renderer.addMesh(meshHandle);
+        meshes.push_back(meshHandle);
       }
-      renderer.material = material;
-      auto addComponentResult = gameObject.addComponent<MeshRenderer>(std::move(renderer));
+
+      auto addComponentResult = gameObject.addComponent<MeshRenderer>(std::move(meshes), material);
       PROPAGATE_ERROR(addComponentResult);
     }
 
-    // --- Light attachment ---
+    // Light component
     if (node.light >= 0) {
       if (static_cast<size_t>(node.light) < model.lights.size()) {
         const tinygltf::Light &gltfLight = model.lights[node.light];
@@ -154,6 +162,57 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
       }
     }
 
+    // Physics component
+    bool hasPhysics = node.extras.Has("physics");
+    if (hasPhysics && renderSystem.physicsWorld) {
+      const tinygltf::Value &physicsValue = node.extras.Get("physics");
+      const tinygltf::Value &colliderValue = node.extras.Get("physics_collider");
+      if (physicsValue.Get<bool>() && colliderValue.IsString()) {
+        // Create physics object based on collider type
+        std::string colliderType = colliderValue.Get<std::string>();
+        utils::Result<physics::PhysicsObject> physicsObjectResult = [&] {
+          if (colliderType == "box") {
+            auto dimensions = node.extras.Get("physics_box_dim");
+            if (!dimensions.IsArray() || dimensions.ArrayLen() < 3) {
+              return utils::Result<physics::PhysicsObject>("Box collider requires 'physics_box_dim' array of at least 3 floats.");
+            }
+            auto width = static_cast<float>(dimensions.Get(0).Get<double>());
+            auto height = static_cast<float>(dimensions.Get(1).Get<double>());
+            auto depth = static_cast<float>(dimensions.Get(2).Get<double>());
+            return physics::PhysicsFactory::createBoxPhysicsObject(width, height, depth, 1.0f);
+          } else if (colliderType == "sphere") {
+            return physics::PhysicsFactory::createSpherePhysicsObject(0.5f, 1.0f);
+          } else if (colliderType == "capsule") {
+            return physics::PhysicsFactory::createCapsulePhysicsObject(0.5f, 1.0f, 0.0f);
+          } else if (colliderType == "mesh") {
+            std::vector<Mesh *> meshes;
+            meshes.reserve(meshIndexMap[node.mesh].size());
+            for (const utils::Handle<Mesh> &meshHandle : meshIndexMap[node.mesh]) {
+              auto meshResult = renderSystem.meshStore.get(meshHandle);
+              if (meshResult.hasError()) {
+                return utils::Result<physics::PhysicsObject>(meshResult.error());
+              }
+              meshes.push_back(meshResult.value());
+            }
+            return physics::PhysicsFactory::createStaticMeshPhysicsObject(meshes, "POSITION");
+          } else {
+            return utils::Result<physics::PhysicsObject>("Unsupported collider type: " + colliderType);
+          }
+        }();
+        PROPAGATE_ERROR_REF(physicsObjectResult);
+
+        // Register physics object with physics system
+        auto physicsObjectHandleResult = (*renderSystem.physicsWorld)->addPhysicsObject(physicsObjectResult.value());
+        PROPAGATE_ERROR(physicsObjectHandleResult);
+        auto physicsObjectHandle = physicsObjectHandleResult.value();
+
+        // Add physics component to game object if not static
+        if (colliderType != "mesh") {
+          auto addComponentResult = gameObject.addComponent<RigidBody>(physicsObjectHandle);
+          PROPAGATE_ERROR(addComponentResult);
+        }
+      }
+    }
     PROPAGATE_ERROR(scene.addGameObject(std::move(gameObject)));
   }
 

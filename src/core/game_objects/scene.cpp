@@ -48,12 +48,10 @@ utils::Result<GameObject *> Scene::getActiveCamera() {
 utils::Result<size_t> Scene::processNewGameObject(GameObject &&gameObject) {
   size_t index = gameObjects.size();
 
-  gameObject.lockComponents();
-
   if (gameObject.getComponent<Camera>()) {
     cameras.push_back(index);
     if (!activeCameraIndex.has_value()) {
-      activeCameraIndex = index; // Set the first camera as active by default
+      activeCameraIndex = index;
     }
   }
 
@@ -62,6 +60,7 @@ utils::Result<size_t> Scene::processNewGameObject(GameObject &&gameObject) {
   }
 
   gameObjects.push_back(std::make_unique<GameObject>(std::move(gameObject)));
+  gameObjects[index]->lockComponents();
 
   return utils::Result<size_t>(index);
 }

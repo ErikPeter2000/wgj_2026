@@ -44,7 +44,11 @@ RenderSystem::~RenderSystem() {
   textureStore = utils::ResourceStore<Texture>();
 }
 
-utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::string_view title, bool postProcess) {
+utils::Result<void> RenderSystem::init(uint32_t width,
+                                       uint32_t height,
+                                       std::string_view title,
+                                       bool postProcess,
+                                       bool physics) {
   // Create graphics context
   auto graphicsResult = GraphicsFactory::createGraphics(width, height, title);
   if (graphicsResult.hasError()) {
@@ -109,6 +113,11 @@ utils::Result<void> RenderSystem::init(uint32_t width, uint32_t height, std::str
 
   // Set framebuffer resize callback
   PROPAGATE_ERROR(registerFramebufferResizeHandler(graphics, this, framebufferSizeCallback));
+
+  // Initialize physics world
+  if (physics) {
+    physicsWorld = std::make_unique<physics::PhysicsWorld>();
+  }
 
   return utils::Result<void>();
 }
@@ -184,6 +193,20 @@ utils::Result<void> RenderSystem::framePass(game_objects::Scene &scene) {
   return utils::Result<void>();
 }
 
+utils::Result<void> RenderSystem::physicsPass(game_objects::Scene &scene) {
+  if (physicsWorld) {
+    PROPAGATE_ERROR((*physicsWorld)->update(deltaTime));
+
+    // Update game object transforms from physics simulation
+    for (auto *gameObject : scene.getGameObjectsWithComponent<game_objects::RigidBody>()) {
+      if (auto rigidBody = gameObject->getComponent<game_objects::RigidBody>()) {
+        PROPAGATE_ERROR(rigidBody->updateFromPhysics(**physicsWorld));
+      }
+    }
+  }
+  return utils::Result<void>();
+}
+
 utils::Result<void> RenderSystem::resizePostProcessor(uint32_t width, uint32_t height, PostProcessor &postProcessor) {
   // Get post-process material
   auto materialResult = materialStore.get(postProcessor.postProcessMaterial);
@@ -247,7 +270,9 @@ utils::Result<void> RenderSystem::drawGameObject(const game_objects::GameObject 
   // Set render uniforms.
   auto modelMatrix = gameObject.transform.getModelMatrix();
   PROPAGATE_ERROR(shader->setUniform(MODEL_MATRIX_UNIFORM_NAME, modelMatrix));
-  auto viewMatrix = camera->getViewMatrix(cameraGameObject.transform);
+  auto viewMatrixResult = camera->getViewMatrix();
+  PROPAGATE_ERROR(viewMatrixResult);
+  auto viewMatrix = viewMatrixResult.value();
   PROPAGATE_ERROR(shader->setUniform(VIEW_MATRIX_UNIFORM_NAME, viewMatrix));
   auto projectionMatrix = camera->getProjectionMatrix();
   PROPAGATE_ERROR(shader->setUniform(PROJECTION_MATRIX_UNIFORM_NAME, projectionMatrix));

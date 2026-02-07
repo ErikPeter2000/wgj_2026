@@ -85,11 +85,20 @@ utils::Result<void> Mesh::draw() const {
 
 utils::Result<void> Mesh::addVertexAttribute(std::string_view name, size_t size) {
   // Add vertex attribute
-  vertexAttributes.push_back(VertexAttribute{std::string(name), size});
+  vertexAttributes.push_back(VertexAttribute{std::string(name), size, floatsPerVertex});
 
   // Recalculate floats per vertex and vertex count
   floatsPerVertex += size;
   vertexCount = vertexData.size() / floatsPerVertex;
 
   return utils::Result<void>();
+}
+
+utils::Result<VertexAttribute> Mesh::getVertexAttribute(std::string_view name) const {
+  for (const auto &attr : vertexAttributes) {
+    if (attr.name == name) {
+      return utils::Result<VertexAttribute>(attr);
+    }
+  }
+  return utils::Result<VertexAttribute>(std::format("Vertex attribute '{}' not found.", name));
 }

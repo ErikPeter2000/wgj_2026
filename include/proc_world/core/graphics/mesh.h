@@ -20,6 +20,7 @@ namespace proc_world::graphics {
 struct VertexAttribute {
   std::string name; ///< Name of the vertex attribute.
   size_t size;      ///< Size of the vertex attribute in number of floats.
+  size_t offset;    ///< Float offset of the attribute within the vertex data.
 };
 
 /// @class Mesh
@@ -28,6 +29,17 @@ class Mesh {
   friend class MeshFactory;
 
 public:
+  std::vector<float> vertexData;                 ///< Raw vertex float data.
+  std::vector<VertexAttribute> vertexAttributes; ///< List of vertex attributes.
+  std::vector<unsigned int> indices;             ///< Index data for indexed meshes.
+  bool indexed;                                  ///< Indicates if the mesh is indexed.
+  uint32_t vao;                                  ///< Vertex Array Object.
+  uint32_t vbo;                                  ///< Vertex Buffer Object.
+  uint32_t ebo;                                  ///< Element Buffer Object (for indexed meshes).
+
+  size_t floatsPerVertex; ///< Number of floats per vertex. Must be updated when adding attributes.
+  size_t vertexCount;     ///< Number of vertices. Must be updated when adding attributes or modifying vertex data.
+
   /// @brief Constructor.
   Mesh() : indexed(false), vao(0), vbo(0), ebo(0), floatsPerVertex(0), vertexCount(0),
            vertexData{}, vertexAttributes{}, indices{} {}
@@ -54,17 +66,10 @@ public:
   /// @return Result indicating success or failure of the operation.
   utils::Result<void> addVertexAttribute(std::string_view name, size_t size);
 
-private:
-  bool indexed;                                  ///< Indicates if the mesh is indexed.
-  uint32_t vao;                                  ///< Vertex Array Object.
-  uint32_t vbo;                                  ///< Vertex Buffer Object.
-  uint32_t ebo;                                  ///< Element Buffer Object (for indexed meshes).
-  std::vector<float> vertexData;                 ///< Raw vertex float data.
-  std::vector<VertexAttribute> vertexAttributes; ///< List of vertex attributes.
-  std::vector<unsigned int> indices;             ///< Index data for indexed meshes.
-
-  size_t floatsPerVertex; ///< Number of floats per vertex. Must be updated when adding attributes.
-  size_t vertexCount;     ///< Number of vertices. Must be updated when adding attributes or modifying vertex data.
+  /// @brief Retrieves a vertex attribute by name.
+  /// @param name Name of the vertex attribute to retrieve.
+  /// @return Result containing the vertex attribute if found, or an error message otherwise.
+  utils::Result<VertexAttribute> getVertexAttribute(std::string_view name) const;
 };
 
 }; // namespace proc_world::graphics

@@ -4,12 +4,15 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "proc_world/core/game_objects/transform.h"
 #include "proc_world/core/graphics/material.h"
 #include "proc_world/core/graphics/mesh.h"
+#include "proc_world/core/physics/physics_world.h"
 #include "proc_world/core/utils/handle.h"
+#include "proc_world/core/utils/result.h"
 
 namespace proc_world::game_objects {
+
+class GameObject; // Forward declaration of GameObject to avoid circular dependency.
 
 /// @class Component
 /// @brief Base class for all components that can be attached to a GameObject.
@@ -21,9 +24,13 @@ public:
   /// @brief Virtual destructor.
   virtual ~Component() = default;
 
+  inline void setOwner(GameObject *newOwner) { owner = newOwner; }
+
 protected:
   /// @brief Constructor.
-  explicit Component() = default;
+  explicit Component(GameObject *owner) : owner(owner) {}
+
+  GameObject *owner = nullptr; ///< Pointer to the owning GameObject.
 };
 
 /// @class MeshRenderer
@@ -33,22 +40,24 @@ public:
   std::vector<utils::Handle<graphics::Mesh>> meshes; ///< Handle to the meshes to be rendered.
   utils::Handle<graphics::Material> material;        ///< Handle to the material used for rendering.
 
-  /// @brief Default constructor.
-  MeshRenderer() = default;
+  /// @brief Constructs a MeshRenderer with no meshes nor material.
+  MeshRenderer(GameObject *owner) : Component(owner) {}
 
   /// @brief Constructs a MeshRenderer with given meshes and material.
   /// @param meshes Vector of mesh handles.
   /// @param materialHandle Material handle.
-  MeshRenderer(std::vector<utils::Handle<graphics::Mesh>> &&meshes,
+  MeshRenderer(GameObject *owner,
+               std::vector<utils::Handle<graphics::Mesh>> &&mesheHandles,
                utils::Handle<graphics::Material> materialHandle)
-      : meshes(std::move(meshes)), material(materialHandle) {}
+      : Component(owner), meshes(std::move(mesheHandles)), material(materialHandle) {}
 
   /// @brief Constructs a MeshRenderer with a single mesh and material.
   /// @param meshHandle Mesh handle.
   /// @param materialHandle Material handle.
-  MeshRenderer(utils::Handle<graphics::Mesh> meshHandle,
+  MeshRenderer(GameObject *owner,
+               utils::Handle<graphics::Mesh> meshHandle,
                utils::Handle<graphics::Material> materialHandle)
-      : meshes({meshHandle}), material(materialHandle) {}
+      : Component(owner), meshes({meshHandle}), material(materialHandle) {}
 
   /// @brief Adds a mesh handle to the renderer.
   /// @param meshHandle Mesh handle to add.
@@ -69,11 +78,12 @@ public:
   /// @param aspectRatio Aspect ratio of the camera.
   /// @param nearPlane Near clipping plane distance.
   /// @param farPlane Far clipping plane distance.
-  Camera(float fov,
+  Camera(GameObject *owner,
+         float fov,
          float aspectRatio,
          float nearPlane,
          float farPlane)
-      : fov(fov), aspectRatio(aspectRatio), nearPlane(nearPlane), farPlane(farPlane) {}
+      : Component(owner), fov(fov), aspectRatio(aspectRatio), nearPlane(nearPlane), farPlane(farPlane) {}
 
   /// @brief Computes the projection matrix for the camera.
   /// @return Projection matrix as a glm::mat4.
@@ -82,13 +92,8 @@ public:
   }
 
   /// @brief Computes the view matrix for the camera based on the provided transform.
-  /// @param transform The transform of the camera GameObject.
   /// @return View matrix as a glm::mat4.
-  inline glm::mat4 getViewMatrix(const Transform &transform) const {
-    glm::mat4 view = glm::mat4_cast(glm::conjugate(transform.rotation));
-    view = glm::translate(view, -transform.position);
-    return view;
-  }
+  utils::Result<glm::mat4> getViewMatrix() const;
 };
 
 /// @class Light
@@ -106,8 +111,32 @@ public:
   float outerAngle; ///< Outer cone angle for spotlights (in degrees).
 
   /// @brief Constructs a Light with specified parameters.
-  Light(Type type, const glm::vec3 &color, float intensity, float range = 10.0f, float innerAngle = 0.0f, float outerAngle = 45.0f)
-      : type(type), color(color), intensity(intensity), range(range), innerAngle(innerAngle), outerAngle(outerAngle) {}
+  Light(GameObject *owner,
+        Type type,
+        const glm::vec3 &color,
+        float intensity,
+        float range = 10.0f,
+        float innerAngle = 0.0f,
+        float outerAngle = 45.0f)
+      : Component(owner), type(type), color(color), intensity(intensity), range(range),
+        innerAngle(innerAngle), outerAngle(outerAngle) {}
+};
+
+// @class RigidBody
+// @brief Component representing a rigid body for physics simulation.
+class RigidBody : public Component {
+public:
+  utils::Handle<physics::PhysicsObject> internalObject; ///< Handle to the physics object representing the rigid body.
+
+  /// @brief Constructs a RigidBody with the given Bullet rigid body handle.
+  /// @param bodyHandle Handle to the Bullet rigid body.
+  RigidBody(GameObject *owner, const utils::Handle<physics::PhysicsObject> &physicsObjectHandle)
+      : Component(owner), internalObject(physicsObjectHandle) {}
+
+  /// @brief Updates the GameObject's transform based on the physics simulation.
+  /// @param physicsWorld The physics world containing the rigid body.
+  /// @return Result indicating success or failure of the update operation.
+  utils::Result<void> updateFromPhysics(physics::PhysicsWorld &physicsWorld);
 };
 
 } // namespace proc_world::game_objects

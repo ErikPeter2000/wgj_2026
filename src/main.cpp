@@ -11,7 +11,7 @@ using namespace proc_world;
 
 int main() {
   graphics::RenderSystem renderSystem;
-  renderSystem.init(800, 600, "DevAppWindow", false).unwrap();
+  renderSystem.init(800, 600, "DevAppWindow", false, true).unwrap();
 
   input::InputHandler inputHandler = input::InputHandlerFactory::createDefaultInputHandler();
   renderSystem.setInputHandler(std::move(inputHandler));
@@ -50,6 +50,7 @@ int main() {
 
   while (!renderSystem.shouldClose()) {
     renderSystem.framePass(scene).unwrap();
+    renderSystem.physicsPass(scene).unwrap();
 
     auto camera = scene.getGameObject(cameraIndex).unwrap();
     auto inputHandler = renderSystem.inputHandler->get();
@@ -62,7 +63,7 @@ int main() {
     glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), glm::vec3(1.0f, 0.0f, 0.0f));
     camera->transform.rotation = yawRotation * camera->transform.rotation * pitchRotation;
 
-    float moveSpeed = 0.05f;
+    float moveSpeed = 0.1f;
     float vertical = inputHandler->getAxisValue("Vertical").unwrap();
     float horizontal = inputHandler->getAxisValue("Horizontal").unwrap();
     float updown = inputHandler->getAxisValue("UpDown").unwrap();
@@ -74,8 +75,8 @@ int main() {
 
     auto torch = scene.getGameObject(torchIndex).unwrap();
     torch->transform.position = camera->transform.position;
-    // Slerp for smooth tracking, lerp for scale/position (but position is direct here)
-    torch->transform.rotation = glm::slerp(torch->transform.rotation, camera->transform.rotation, 0.15f);
+
+    torch->transform.rotation = glm::slerp(torch->transform.rotation, camera->transform.rotation, 0.3f);
   }
 
   return 0;
