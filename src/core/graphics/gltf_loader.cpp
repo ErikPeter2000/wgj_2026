@@ -17,7 +17,9 @@ const char *BASE_COLOR_UNIFORM = "baseColor";
 const char *HAS_BASE_COLOR_TEXTURE_UNIFORM = "hasBaseColorTexture";
 const char *METALLIC_ROUGHNESS_TEXTURE_UNIFORM = "metallicRoughnessTexture";
 const char *METALLIC_FACTOR_UNIFORM = "metallicFactor";
+const char *HAS_METALLIC_ROUGHNESS_TEXTURE_UNIFORM = "hasMetallicRoughnessTexture";
 const char *NORMAL_TEXTURE_UNIFORM = "normalTexture";
+const char *HAS_NORMAL_TEXTURE_UNIFORM = "hasNormalTexture";
 const char *ROUGHNESS_FACTOR_UNIFORM = "roughnessFactor";
 const int FLOATS_PER_VERTEX = 14;                   // POSITION 3 | UV 2 | NORMAL 3 | TANGENT 3 | BITANGENT 3
 const glm::vec3 ERROR_BASE_COLOR(1.0f, 0.0f, 1.0f); // Magenta for missing base color
@@ -128,16 +130,25 @@ utils::Result<Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, R
     if (node.light >= 0) {
       if (static_cast<size_t>(node.light) < model.lights.size()) {
         const tinygltf::Light &gltfLight = model.lights[node.light];
-        if (gltfLight.type == "point") {
-          glm::vec3 color(1.0f);
-          if (gltfLight.color.size() >= 3) {
-            color = glm::vec3(static_cast<float>(gltfLight.color[0]),
-                              static_cast<float>(gltfLight.color[1]),
-                              static_cast<float>(gltfLight.color[2]));
-          }
-          float intensity = static_cast<float>(gltfLight.intensity);
+        glm::vec3 color(1.0f);
+        if (gltfLight.color.size() >= 3) {
+          color = glm::vec3(static_cast<float>(gltfLight.color[0]),
+                            static_cast<float>(gltfLight.color[1]),
+                            static_cast<float>(gltfLight.color[2]));
+        }
+        float intensity = static_cast<float>(gltfLight.intensity);
+        float range = static_cast<float>(gltfLight.range);
+        if (range <= 0.0f) {
+          range = 10.0f; // Default range
+        }
 
-          auto addComponentResult = gameObject.addComponent<Light>(color, intensity);
+        if (gltfLight.type == "point") {
+          auto addComponentResult = gameObject.addComponent<Light>(Light::Type::Point, color, intensity, range);
+          PROPAGATE_ERROR(addComponentResult);
+        } else if (gltfLight.type == "spot") {
+          float innerAngle = glm::degrees(static_cast<float>(gltfLight.spot.innerConeAngle));
+          float outerAngle = glm::degrees(static_cast<float>(gltfLight.spot.outerConeAngle));
+          auto addComponentResult = gameObject.addComponent<Light>(Light::Type::Spot, color, intensity, range, innerAngle, outerAngle);
           PROPAGATE_ERROR(addComponentResult);
         }
       }
@@ -187,43 +198,26 @@ utils::Result<Material> GltfLoader::loadMaterialFromGltfModel(const tinygltf::Mo
   }
   material.uniformValues[BASE_COLOR_UNIFORM] = baseColor;
 
+  // Set metallic and roughness factors
+  material.uniformValues[METALLIC_FACTOR_UNIFORM] = static_cast<float>(gltfMaterial.pbrMetallicRoughness.metallicFactor);
+  material.uniformValues[ROUGHNESS_FACTOR_UNIFORM] = static_cast<float>(gltfMaterial.pbrMetallicRoughness.roughnessFactor);
+
   // Load textures for the material
-  bool hasBaseColorTexture = false;
-  if (gltfMaterial.pbrMetallicRoughness.baseColorTexture.index >= 0) {
-    size_t textureIndex = static_cast<size_t>(gltfMaterial.pbrMetallicRoughness.baseColorTexture.index);
-    if (textureIndex < textureIndexMap.size()) {
-      auto textureHandle = textureIndexMap[textureIndex];
-      if (textureHandle.isValid()) {
-        hasBaseColorTexture = true;
-        auto textureResult = renderSystem.textureStore.get(textureHandle);
-        PROPAGATE_ERROR_REF(textureResult);
-        auto texture = textureResult.value();
-        texture->name = BASE_COLOR_TEXTURE_UNIFORM;
-        material.textures.push_back(textureHandle);
-      }
-    }
-  }
-  material.uniformValues[HAS_BASE_COLOR_TEXTURE_UNIFORM] = hasBaseColorTexture;
+  auto baseColorTextureResult = loadMaterialTexture(gltfMaterial, gltfMaterial.pbrMetallicRoughness.baseColorTexture, textureIndexMap, renderSystem, material, BASE_COLOR_TEXTURE_UNIFORM);
+  PROPAGATE_ERROR_REF(baseColorTextureResult);
+  material.uniformValues[HAS_BASE_COLOR_TEXTURE_UNIFORM] = baseColorTextureResult.value();
 
-  if (gltfMaterial.pbrMetallicRoughness.metallicRoughnessTexture.index >= 0) {
-    size_t textureIndex = static_cast<size_t>(gltfMaterial.pbrMetallicRoughness.metallicRoughnessTexture.index);
-    if (textureIndex < textureIndexMap.size()) {
-      auto textureHandle = textureIndexMap[textureIndex];
-      if (textureHandle.isValid()) {
-        material.textures.push_back(textureHandle);
-      }
-    }
-  }
+  auto metallicRoughnessTextureResult = loadMaterialTexture(gltfMaterial, gltfMaterial.pbrMetallicRoughness.metallicRoughnessTexture, textureIndexMap, renderSystem, material, METALLIC_ROUGHNESS_TEXTURE_UNIFORM);
+  PROPAGATE_ERROR_REF(metallicRoughnessTextureResult);
+  material.uniformValues[HAS_METALLIC_ROUGHNESS_TEXTURE_UNIFORM] = metallicRoughnessTextureResult.value();
 
-  if (gltfMaterial.normalTexture.index >= 0) {
-    size_t textureIndex = static_cast<size_t>(gltfMaterial.normalTexture.index);
-    if (textureIndex < textureIndexMap.size()) {
-      auto textureHandle = textureIndexMap[textureIndex];
-      if (textureHandle.isValid()) {
-        material.textures.push_back(textureHandle);
-      }
-    }
-  }
+  // tinygltf::NormalTextureInfo lacks some fields from TextureInfo but has index.
+  tinygltf::TextureInfo normalTextureInfo;
+  normalTextureInfo.index = gltfMaterial.normalTexture.index;
+  normalTextureInfo.texCoord = gltfMaterial.normalTexture.texCoord;
+  auto normalTextureResult = loadMaterialTexture(gltfMaterial, normalTextureInfo, textureIndexMap, renderSystem, material, NORMAL_TEXTURE_UNIFORM);
+  PROPAGATE_ERROR_REF(normalTextureResult);
+  material.uniformValues[HAS_NORMAL_TEXTURE_UNIFORM] = normalTextureResult.value();
 
   if (renderSystem.defaultShaderHandle.has_value()) {
     material.shader = renderSystem.defaultShaderHandle.value();

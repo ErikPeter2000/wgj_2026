@@ -373,11 +373,21 @@ utils::Result<void> RenderSystem::bindLightsToShader(Shader &shader, game_object
     std::string posUniformName = std::format("lights[{}].position", i);
     std::string colorUniformName = std::format("lights[{}].color", i);
     std::string intensityUniformName = std::format("lights[{}].intensity", i);
+    std::string typeUniformName = std::format("lights[{}].type", i);
+    std::string rangeUniformName = std::format("lights[{}].range", i);
+    std::string innerAngleUniformName = std::format("lights[{}].innerAngle", i);
+    std::string outerAngleUniformName = std::format("lights[{}].outerAngle", i);
+    std::string directionUniformName = std::format("lights[{}].direction", i);
 
     // Set light properties
     PROPAGATE_ERROR(shader.setUniform(posUniformName, lightGameObject->transform.position));
     PROPAGATE_ERROR(shader.setUniform(colorUniformName, lightComponent->color));
     PROPAGATE_ERROR(shader.setUniform(intensityUniformName, lightComponent->intensity));
+    PROPAGATE_ERROR(shader.setUniform(typeUniformName, static_cast<int>(lightComponent->type)));
+    PROPAGATE_ERROR(shader.setUniform(rangeUniformName, lightComponent->range));
+    PROPAGATE_ERROR(shader.setUniform(innerAngleUniformName, glm::cos(glm::radians(lightComponent->innerAngle))));
+    PROPAGATE_ERROR(shader.setUniform(outerAngleUniformName, glm::cos(glm::radians(lightComponent->outerAngle))));
+    PROPAGATE_ERROR(shader.setUniform(directionUniformName, lightGameObject->transform.forward()));
   }
 
   return utils::Result<void>();

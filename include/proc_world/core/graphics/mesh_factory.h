@@ -53,14 +53,17 @@ public:
 
 private:
   /// @brief Initialises the VAO.
+  /// @param mesh The mesh to initialise the VAO for.
   /// @return Result indicating success or failure of the VAO initialization.
   static utils::Result<void> initVao(Mesh &mesh);
 
   /// @brief Initialises the VBO.
+  /// @param mesh The mesh to initialise the VBO for.
   /// @return Result indicating success or failure of the VBO initialization.
   static utils::Result<void> initVbo(Mesh &mesh);
 
   /// @brief Initialises the EBO.
+  /// @param mesh The mesh to initialise the EBO for.
   /// @return Result indicating success or failure of the EBO initialization.
   static utils::Result<void> initEbo(Mesh &mesh);
 };

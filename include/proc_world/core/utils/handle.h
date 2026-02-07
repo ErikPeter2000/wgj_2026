@@ -7,6 +7,13 @@ namespace proc_world::utils {
 
 /// @struct Handle
 /// @brief A generic handle structure for resource management.
+///
+/// Each handle contains an index, generation, and a validity flag.
+/// The index refers to the position in a resource store. The generation is used as a check to
+/// ensure that the handle is referencing the correct version of the resource. The validity flag
+/// indicates whether the handle is currently valid.
+/// Once a handle is invalidated, it should not be used to access resource.
+///
 /// @tparam T The type of resource the handle refers to.
 template <typename T>
 class Handle {

@@ -1,3 +1,4 @@
+#include <glm/gtc/quaternion.hpp>
 #include <stdint.h>
 
 #include "proc_world/core/game_objects/game_object_factory.h"
@@ -26,14 +27,26 @@ int main() {
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(
                           "MainCamera",
-                          glm::vec3(2.0f, 2.0f, 2.0f),
-                          glm::vec3(-1.0f, -1.0f, -1.0f),
+                          glm::vec3(0.0f, 0.0f, 1.5f),
+                          glm::vec3(0.0f, 0.0f, -1.0f),
                           60.0f,
                           800.0f / 600.0f,
                           0.1f,
                           100.0f)
                           .unwrap();
   auto cameraIndex = scene.addGameObject(std::move(cameraObject)).unwrap();
+
+  auto torchObject = game_objects::GameObject("Torch");
+  torchObject.addComponent<game_objects::Light>(
+                 game_objects::Light::Type::Spot,
+                 glm::vec3(1.0f, 1.0f, 0.9f),
+                 2.0f,  // Intensity
+                 30.0f, // Range
+                 12.5f, // Inner angle
+                 30.5f  // Outer angle
+                 )
+      .unwrap();
+  auto torchIndex = scene.addGameObject(std::move(torchObject)).unwrap();
 
   while (!renderSystem.shouldClose()) {
     renderSystem.framePass(scene).unwrap();
@@ -42,8 +55,8 @@ int main() {
     auto inputHandler = renderSystem.inputHandler->get();
 
     float sensitivity = 1.0f;
-    float yaw = inputHandler->getAxisRawValue("LookHorizontal").unwrap() * sensitivity;
-    float pitch = inputHandler->getAxisRawValue("LookVertical").unwrap() * sensitivity;
+    float yaw = -inputHandler->getAxisRawValue("LookHorizontal").unwrap() * sensitivity;
+    float pitch = -inputHandler->getAxisRawValue("LookVertical").unwrap() * sensitivity;
 
     glm::quat yawRotation = glm::angleAxis(glm::radians(yaw), glm::vec3(0.0f, 1.0f, 0.0f));
     glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -58,6 +71,11 @@ int main() {
     camera->transform.position += forward * vertical * moveSpeed;
     camera->transform.position += right * horizontal * moveSpeed;
     camera->transform.position += glm::vec3(0.0f, 1.0f, 0.0f) * updown * moveSpeed;
+
+    auto torch = scene.getGameObject(torchIndex).unwrap();
+    torch->transform.position = camera->transform.position;
+    // Slerp for smooth tracking, lerp for scale/position (but position is direct here)
+    torch->transform.rotation = glm::slerp(torch->transform.rotation, camera->transform.rotation, 0.15f);
   }
 
   return 0;

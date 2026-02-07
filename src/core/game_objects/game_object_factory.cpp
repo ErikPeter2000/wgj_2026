@@ -56,7 +56,7 @@ utils::Result<GameObject> GameObjectFactory::createLightGameObject(
     float intensity) {
   GameObject gameObject(name);
   gameObject.transform.position = position;
-  PROPAGATE_ERROR(gameObject.addComponent<Light>(color, intensity));
+  PROPAGATE_ERROR(gameObject.addComponent<Light>(Light::Type::Point, color, intensity));
 
   return gameObject;
 }

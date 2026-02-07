@@ -17,22 +17,26 @@ utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width,
   // Define texture format based on type
   GLenum internalFormat;
   GLenum format;
+  GLenum wrap;
   uint8_t channels;
   switch (type) {
     case TextureType::RGB:
       internalFormat = GL_RGB;
       format = GL_RGB;
       channels = 3;
+      wrap = GL_REPEAT;
       break;
     case TextureType::RGBA:
       internalFormat = GL_RGBA;
       format = GL_RGBA;
       channels = 4;
+      wrap = GL_REPEAT;
       break;
     case TextureType::DEPTH:
       internalFormat = GL_DEPTH_COMPONENT;
       format = GL_DEPTH_COMPONENT;
       channels = 1;
+      wrap = GL_CLAMP_TO_EDGE;
       break;
     default:
       return utils::Result<Texture>("Unsupported texture type");
@@ -40,12 +44,13 @@ utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width,
 
   // Allocate empty texture data
   glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, NULL);
-  //
+  glGenerateMipmap(GL_TEXTURE_2D);
+
   // Set texture parameters
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 
   // Unbind texture
   glBindTexture(GL_TEXTURE_2D, 0);
@@ -76,6 +81,7 @@ utils::Result<Texture> TextureFactory::loadFromMemory(const unsigned char *data,
   // Define texture format based on number of channels
   GLenum internalFormat;
   GLenum format;
+  GLenum wrap = GL_REPEAT;
   TextureType type;
   switch (channels) {
     case 3:
@@ -94,12 +100,13 @@ utils::Result<Texture> TextureFactory::loadFromMemory(const unsigned char *data,
 
   // Upload texture data
   glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+  glGenerateMipmap(GL_TEXTURE_2D);
 
   // Set texture parameters
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 
   // Unbind texture
   glBindTexture(GL_TEXTURE_2D, 0);

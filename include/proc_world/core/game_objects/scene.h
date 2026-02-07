@@ -30,11 +30,6 @@ public:
   /// @return Result containing the handle of the added game object or an error message.
   utils::Result<size_t> addGameObject(GameObject &&gameObject);
 
-  /// @brief Gets the active camera index.
-  /// @return Optional containing the active camera index, or std::nullopt if no active camera is
-  ///         set.
-  inline std::optional<size_t> getActiveCameraIndex() const { return activeCameraIndex; }
-
   /// @brief Gets a reference to the active camera game object.
   /// @return Result containing a pointer to the active camera game object or an error message if
   ///         the camera is not set.
@@ -47,11 +42,11 @@ public:
 
   /// @brief Returns a constant iterator to the beginning of the game objects.
   /// @return Iterator to the beginning of the game objects.
-  std::vector<std::unique_ptr<GameObject>>::const_iterator begin() const { return gameObjects.cbegin(); }
+  inline std::vector<std::unique_ptr<GameObject>>::const_iterator begin() const { return gameObjects.cbegin(); }
 
   /// @brief Returns a constant iterator to the end of the game objects.
   /// @return Iterator to the end of the game objects.
-  std::vector<std::unique_ptr<GameObject>>::const_iterator end() const { return gameObjects.cend(); }
+  inline std::vector<std::unique_ptr<GameObject>>::const_iterator end() const { return gameObjects.cend(); }
 
   /// @brief Gets the list of light indices in the scene.
   /// @return Constant reference to the vector of light game object indices.

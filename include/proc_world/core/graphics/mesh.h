@@ -15,7 +15,7 @@ namespace proc_world::graphics {
 /// @struct VertexAttribute
 /// @brief Represents a vertex attribute with its name and size.
 ///
-/// Intended for use in defining float attributes and the strcture of vertex data.
+/// Intended for use in defining float attributes and the structure of vertex data.
 ///
 struct VertexAttribute {
   std::string name; ///< Name of the vertex attribute.
@@ -55,18 +55,16 @@ public:
   utils::Result<void> addVertexAttribute(std::string_view name, size_t size);
 
 private:
-  bool indexed; ///< Indicates if the mesh is indexed.
-
-  uint32_t vao; ///< Vertex Array Object.
-  uint32_t vbo; ///< Vertex Buffer Object.
-  uint32_t ebo; ///< Element Buffer Object (for indexed meshes).
-
-  size_t floatsPerVertex; ///< Number of floats per vertex. Must be updated when adding attributes.
-  size_t vertexCount;     ///< Number of vertices. Must be updated when adding attributes or modifying vertex data.
-
+  bool indexed;                                  ///< Indicates if the mesh is indexed.
+  uint32_t vao;                                  ///< Vertex Array Object.
+  uint32_t vbo;                                  ///< Vertex Buffer Object.
+  uint32_t ebo;                                  ///< Element Buffer Object (for indexed meshes).
   std::vector<float> vertexData;                 ///< Raw vertex float data.
   std::vector<VertexAttribute> vertexAttributes; ///< List of vertex attributes.
   std::vector<unsigned int> indices;             ///< Index data for indexed meshes.
+
+  size_t floatsPerVertex; ///< Number of floats per vertex. Must be updated when adding attributes.
+  size_t vertexCount;     ///< Number of vertices. Must be updated when adding attributes or modifying vertex data.
 };
 
 }; // namespace proc_world::graphics

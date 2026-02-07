@@ -34,7 +34,7 @@ namespace proc_world::utils {
 template <typename T>
 class [[nodiscard]] Result {
 public:
-  /// @brief Constructors for success and error states.
+  /// @brief Constructor for success and error states.
   Result() : result_(T{}) {}
 
   /// @brief Constructs a successful result.

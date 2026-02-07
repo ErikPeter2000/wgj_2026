@@ -18,6 +18,7 @@ namespace proc_world::game_objects {
 ///
 class Component {
 public:
+  /// @brief Virtual destructor.
   virtual ~Component() = default;
 
 protected:
@@ -26,7 +27,7 @@ protected:
 };
 
 /// @class MeshRenderer
-/// @brief Component responsible for rendering a mesh with a material.
+/// @brief Component for rendering a mesh with a material.
 class MeshRenderer : public Component {
 public:
   std::vector<utils::Handle<graphics::Mesh>> meshes; ///< Handle to the meshes to be rendered.
@@ -94,13 +95,19 @@ public:
 /// @brief Component representing a light source in the scene.
 class Light : public Component {
 public:
-  glm::vec3 color; ///< Color of the light.
-  float intensity; ///< Intensity of the light.
+  enum class Type { Point,
+                    Spot };
 
-  /// @brief Constructs a Light with specified color and intensity.
-  /// @param color Color of the light.
-  /// @param intensity Intensity of the light.
-  Light(const glm::vec3 &color, float intensity) : color(color), intensity(intensity) {}
+  Type type;        ///< Type of the light (Point or Spot).
+  glm::vec3 color;  ///< Color of the light.
+  float intensity;  ///< Intensity of the light.
+  float range;      ///< Maximum range of the light.
+  float innerAngle; ///< Inner cone angle for spotlights (in degrees).
+  float outerAngle; ///< Outer cone angle for spotlights (in degrees).
+
+  /// @brief Constructs a Light with specified parameters.
+  Light(Type type, const glm::vec3 &color, float intensity, float range = 10.0f, float innerAngle = 0.0f, float outerAngle = 45.0f)
+      : type(type), color(color), intensity(intensity), range(range), innerAngle(innerAngle), outerAngle(outerAngle) {}
 };
 
 } // namespace proc_world::game_objects

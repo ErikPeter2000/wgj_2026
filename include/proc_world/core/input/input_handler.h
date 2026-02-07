@@ -13,29 +13,29 @@
 namespace proc_world::input {
 
 /// @typedef BooleanInput
-/// @brief Represents a boolean input, which can be a key or a mouse button
+/// @brief Represents a boolean input, which can be a key or a mouse button.
 using BooleanInput = std::variant<KEY, MOUSE_BUTTON>;
 
 /// @typedef ContinuousInput
-/// @brief Represents a continuous input, such as mouse movement
+/// @brief Represents a continuous input, such as mouse movement.
 using ContinuousInput = std::variant<MOUSE_MOVE>;
 
 /// @struct BooleanInputBinding
-/// @brief Represents a binding of a boolean input with a scale factor
+/// @brief Represents a binding of a boolean input with a scale factor.
 struct BooleanInputBinding {
   BooleanInput input;
   float scale;
 };
 
 /// @struct ContinuousInputBinding
-/// @brief Represents a binding of a continuous input with a scale factor
+/// @brief Represents a binding of a continuous input with a scale factor.
 struct ContinuousInputBinding {
   ContinuousInput input;
   float scale;
 };
 
 /// @struct InputAxis
-/// @brief Represents an input axis that can be driven by boolean or continuous inputs
+/// @brief Represents an input axis that can be driven by boolean or continuous inputs.
 ///
 /// An axis can have positive and negative boolean or continuous input bindings.
 /// These drive a raw value which is then smoothed using sensitivity and gravity parameters.
@@ -46,8 +46,8 @@ struct ContinuousInputBinding {
 struct InputAxis {
   std::string name; ///< Name of the axis
 
-  std::optional<BooleanInputBinding> positiveBinding; ///< Positive boolean input binding
-  std::optional<BooleanInputBinding> negativeBinding; ///< Negative boolean input binding
+  std::optional<BooleanInputBinding> positiveBinding; ///< Positive boolean input binding.
+  std::optional<BooleanInputBinding> negativeBinding; ///< Negative boolean input binding.
 
   std::optional<ContinuousInputBinding> continuousBinding; ///< Continuous input binding
 
