@@ -81,6 +81,8 @@ public:
 
   utils::Result<void> physicsPass(game_objects::Scene &scene);
 
+  utils::Result<void> genericComponentPass(game_objects::Scene &scene);
+
   /// @brief Returns whether the window should close.
   /// @return True if the window should close, false otherwise.
   inline bool shouldClose() {

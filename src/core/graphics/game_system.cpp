@@ -6,6 +6,7 @@
 #include "proc_world/core/game_objects/camera.h"
 #include "proc_world/core/game_objects/component.h"
 #include "proc_world/core/game_objects/game_object.h"
+#include "proc_world/core/game_objects/generic_component.h"
 #include "proc_world/core/game_objects/light.h"
 #include "proc_world/core/game_objects/mesh_renderer.h"
 #include "proc_world/core/game_objects/rigid_body.h"
@@ -206,6 +207,15 @@ utils::Result<void> GameSystem::physicsPass(game_objects::Scene &scene) {
       if (auto rigidBody = gameObject->getComponent<game_objects::RigidBody>()) {
         PROPAGATE_ERROR(rigidBody->updateFromPhysics(**physicsWorld));
       }
+    }
+  }
+  return utils::Result<void>();
+}
+
+utils::Result<void> GameSystem::genericComponentPass(game_objects::Scene &scene) {
+  for (auto *gameObject : scene.getGameObjectsWithComponent<game_objects::GenericComponent>()) {
+    if (auto genericComponent = gameObject->getComponent<game_objects::GenericComponent>()) {
+      PROPAGATE_ERROR(genericComponent->execute(*this));
     }
   }
   return utils::Result<void>();

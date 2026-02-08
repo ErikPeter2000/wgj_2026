@@ -66,7 +66,15 @@ InputHandler InputHandlerFactory::createDefaultInputHandler() {
           .max = 0.0f,
           .clamp = false,
       },
-  };
+      {
+          .name = "Run",
+          .positiveBinding = BooleanInputBinding{KEY::LEFT_SHIFT, 1.0f},
+          .sensitivity = 5.0f,
+          .gravity = 3.0f,
+          .deadZone = 0.01f,
+          .min = 0.0f,
+          .max = 1.0f,
+      }};
 
   return InputHandler(defaultAxes);
 }

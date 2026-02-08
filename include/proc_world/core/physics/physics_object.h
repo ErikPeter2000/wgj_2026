@@ -23,6 +23,10 @@ public:
 
   PhysicsObject(const PhysicsObject &) = delete;
   PhysicsObject &operator=(const PhysicsObject &) = delete;
+
+  inline void setAngularFactor(float x, float y, float z) {
+    rigidBody->setAngularFactor(btVector3(x, y, z));
+  }
 };
 
 } // namespace proc_world::physics

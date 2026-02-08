@@ -11,7 +11,6 @@
 namespace proc_world::physics {
 
 typedef btCollisionShape CollisionShape;
-typedef btRigidBody RigidBody;
 
 class PhysicsWorld {
 public:
