@@ -28,6 +28,8 @@ const char *HAS_METALLIC_ROUGHNESS_TEXTURE_UNIFORM = "hasMetallicRoughnessTextur
 const char *NORMAL_TEXTURE_UNIFORM = "normalTexture";
 const char *HAS_NORMAL_TEXTURE_UNIFORM = "hasNormalTexture";
 const char *ROUGHNESS_FACTOR_UNIFORM = "roughnessFactor";
+const char *LIT_SHADER_NAME = "lit";
+const char *LIT_TRIPLANAR_SHADER_NAME = "lit_triplanar";
 const int FLOATS_PER_VERTEX = 14;                   // POSITION 3 | UV 2 | NORMAL 3 | TANGENT 3 | BITANGENT 3
 const glm::vec3 ERROR_BASE_COLOR(1.0f, 0.0f, 1.0f); // Magenta for missing base color
 
@@ -213,7 +215,8 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
         auto physicsObjectHandle = physicsObjectHandleResult.value();
 
         // Add physics component to game object if not static
-        if (colliderType != "mesh") {
+        auto isStatic = node.extras.Has("physics_static") && node.extras.Get("physics_static").Get<bool>();
+        if (colliderType != "mesh" && !isStatic) {
           auto addComponentResult = gameObject.addComponent<game_objects::RigidBody>(physicsObjectHandle);
           PROPAGATE_ERROR(addComponentResult);
         }
@@ -284,8 +287,17 @@ utils::Result<Material> GltfLoader::loadMaterialFromGltfModel(const tinygltf::Mo
   PROPAGATE_ERROR_REF(normalTextureResult);
   material.uniformValues[HAS_NORMAL_TEXTURE_UNIFORM] = normalTextureResult.value();
 
-  if (renderSystem.defaultShaderHandle.has_value()) {
-    material.shader = renderSystem.defaultShaderHandle.value();
+  // Check for triplanar property in extras
+  bool useTriplanar = false;
+  if (gltfMaterial.extras.Has("triplanar") && gltfMaterial.extras.Get("triplanar").IsBool()) {
+    useTriplanar = gltfMaterial.extras.Get("triplanar").Get<bool>();
+  }
+
+  // Select appropriate shader based on triplanar property
+  const char *shaderName = useTriplanar ? LIT_TRIPLANAR_SHADER_NAME : LIT_SHADER_NAME;
+  auto shaderHandleResult = renderSystem.getShaderHandle(shaderName);
+  if (!shaderHandleResult.hasError()) {
+    material.shader = shaderHandleResult.value();
   }
 
   return utils::Result<Material>(std::move(material));

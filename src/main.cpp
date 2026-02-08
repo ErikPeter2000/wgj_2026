@@ -20,12 +20,22 @@ int main() {
   input::InputHandler inputHandler = input::InputHandlerFactory::createDefaultInputHandler();
   gameSystem.setInputHandler(std::move(inputHandler));
 
+  // Create and load both shaders
   auto litShader = graphics::ShaderFactory::createShaderFromFiles(
                        "lit",
                        "assets/shaders/lit.vert",
                        "assets/shaders/lit.frag")
                        .unwrap();
-  auto litShaderHandle = gameSystem.setDefaultShader(std::move(litShader));
+  auto litShaderHandle = gameSystem.shaderStore.add(std::move(litShader));
+  gameSystem.setShaderHandle("lit", litShaderHandle);
+
+  auto litTriplanarShader = graphics::ShaderFactory::createShaderFromFiles(
+                               "lit_triplanar",
+                               "assets/shaders/lit_triplanar.vert",
+                               "assets/shaders/lit_triplanar.frag")
+                               .unwrap();
+  auto litTriplanarShaderHandle = gameSystem.shaderStore.add(std::move(litTriplanarShader));
+  gameSystem.setShaderHandle("lit_triplanar", litTriplanarShaderHandle);
 
   auto scene = game_system::GltfLoader::loadFromGltfBinary("assets/models/proc_world.glb", gameSystem).unwrap();
   auto *scenePtr = &scene;
@@ -53,7 +63,16 @@ int main() {
 
     glm::quat yawRotation = glm::angleAxis(glm::radians(yaw), glm::vec3(0.0f, 1.0f, 0.0f));
     glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), glm::vec3(1.0f, 0.0f, 0.0f));
-    camera->transform.rotation = yawRotation * camera->transform.rotation * pitchRotation;
+    camera->transform.rotation = glm::normalize(yawRotation * camera->transform.rotation * pitchRotation);
+
+    // Add camera sway (in degrees)
+    float swayAmount = 0.005f; // degrees
+    float swaySpeed = 2.0f;
+    float verticalSway = std::sin(gameSystem.elapsedTime * swaySpeed) * swayAmount;
+    float horizontalSway = std::cos(gameSystem.elapsedTime * swaySpeed * 0.7f) * swayAmount * 0.5f;
+    glm::quat swayRotation = glm::angleAxis(glm::radians(verticalSway), glm::vec3(1.0f, 0.0f, 0.0f)) *
+                             glm::angleAxis(glm::radians(horizontalSway), glm::vec3(0.0f, 0.0f, 1.0f));
+    camera->transform.rotation = camera->transform.rotation * swayRotation;
 
     return utils::Result<void>();
   };
@@ -69,17 +88,21 @@ int main() {
     auto inputHandler = gameSystem.inputHandler->get();
     float sprintValue = inputHandler->getAxisValue("Run").unwrap();
     float moveSpeed = walkSpeed + (runSpeed - walkSpeed) * sprintValue;
-    float vertical = inputHandler->getAxisValue("Vertical").unwrap();
-    float horizontal = inputHandler->getAxisValue("Horizontal").unwrap();
+    float vertical = glm::clamp(inputHandler->getAxisValue("Vertical").unwrap(), -1.0f, 1.0f);
+    float horizontal = glm::clamp(inputHandler->getAxisValue("Horizontal").unwrap(), -1.0f, 1.0f);
     glm::vec3 forward = camera->transform.forward();
     glm::vec3 right = camera->transform.right();
 
     game_objects::RigidBody *rigidBody = gameObject.getComponent<game_objects::RigidBody>();
     auto btRigidBody = (*gameSystem.physicsWorld)->getPhysicsObject(rigidBody->internalObject).unwrap()->rigidBody;
+
+    // Prevent sleeping
+    btRigidBody->activate(true);
+
     btVector3 velocity = btRigidBody->getLinearVelocity();
-    velocity.setX(forward.x * vertical * moveSpeed + right.x * horizontal * walkSpeed);
+    velocity.setX(forward.x * vertical * moveSpeed + right.x * horizontal * moveSpeed);
     velocity.setY(velocity.getY());
-    velocity.setZ(forward.z * vertical * moveSpeed + right.z * horizontal * walkSpeed);
+    velocity.setZ(forward.z * vertical * moveSpeed + right.z * horizontal * moveSpeed);
     btRigidBody->setLinearVelocity(velocity);
 
     camera->transform.position = gameObject.transform.position + glm::vec3(0.0f, 0.5f, 0.0f);

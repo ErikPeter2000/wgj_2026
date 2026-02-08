@@ -131,11 +131,24 @@ void GameSystem::setInputHandler(input::InputHandler &&handler) {
   inputHandler = std::make_unique<input::InputHandler>(std::move(handler));
 }
 
+void GameSystem::setShaderHandle(std::string_view name, utils::Handle<graphics::Shader> handle) {
+  shaderHandleMap[std::string(name)] = handle;
+}
+
+utils::Result<utils::Handle<graphics::Shader>> GameSystem::getShaderHandle(std::string_view name) {
+  auto it = shaderHandleMap.find(std::string(name));
+  if (it != shaderHandleMap.end()) {
+    return utils::Result<utils::Handle<graphics::Shader>>(it->second);
+  }
+  return utils::Result<utils::Handle<graphics::Shader>>("Shader '" + std::string(name) + "' not found.");
+}
+
 utils::Result<void> GameSystem::framePass(game_objects::Scene &scene) {
   // Update time
   float currentTime = graphics.getTime();
   deltaTime = currentTime - lastTime;
   lastTime = currentTime;
+  elapsedTime = currentTime;
 
   // Poll events
   PROPAGATE_ERROR(graphics.pollEvents());

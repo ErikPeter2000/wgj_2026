@@ -4,6 +4,8 @@ out vec4 FragColor;
 in vec3 FragPos;
 in vec2 TexCoords;
 in vec3 WorldNormal;
+in vec3 WorldTangent;
+in vec3 WorldBitangent;
 
 uniform vec3 baseColor;
 uniform sampler2D baseColorTexture;
@@ -18,9 +20,6 @@ uniform sampler2D normalTexture;
 uniform bool hasNormalTexture;
 
 uniform vec3 viewPos;
-
-uniform float triplanarScale = 1.0;
-uniform float triplanarSharpness = 4.0;
 
 const int MAX_LIGHTS = 16;
 
@@ -71,49 +70,29 @@ vec3 calculateLight(Light light, vec3 norm, vec3 fragPos, vec3 viewDir, vec3 alb
 }
 
 void main() {
-  // Blending weights
-  vec3 weights = pow(abs(WorldNormal), vec3(triplanarSharpness));
-  weights /= (weights.x + weights.y + weights.z);
-
-  // Albedo
+  // Albedo - standard UV mapping
   vec3 albedo = baseColor;
   if (hasBaseColorTexture) {
-    vec3 colX = texture(baseColorTexture, FragPos.zy * triplanarScale).rgb;
-    vec3 colY = texture(baseColorTexture, FragPos.xz * triplanarScale).rgb;
-    vec3 colZ = texture(baseColorTexture, FragPos.xy * triplanarScale).rgb;
-    albedo *= (colX * weights.x + colY * weights.y + colZ * weights.z);
+    albedo *= texture(baseColorTexture, TexCoords).rgb;
   }
 
-  // NormalMapping
+  // NormalMapping - standard UV mapping
   vec3 norm;
   if (hasNormalTexture) {
-    vec3 tNormalX = texture(normalTexture, FragPos.zy * triplanarScale).rgb * 2.0 - 1.0;
-    vec3 tNormalY = texture(normalTexture, FragPos.xz * triplanarScale).rgb * 2.0 - 1.0;
-    vec3 tNormalZ = texture(normalTexture, FragPos.xy * triplanarScale).rgb * 2.0 - 1.0;
-
-    // Swizzle to world space
-    vec3 axisSign = sign(WorldNormal);
-    tNormalX.z *= axisSign.x;
-    tNormalY.z *= axisSign.y;
-    tNormalZ.z *= axisSign.z;
-    
-    vec3 worldNormalX = vec3(tNormalX.z, tNormalX.y, tNormalX.x);
-    vec3 worldNormalY = vec3(tNormalY.x, tNormalY.z, tNormalY.y);
-    vec3 worldNormalZ = vec3(tNormalZ.x, tNormalZ.y, tNormalZ.z);
-    
-    norm = normalize(worldNormalX * weights.x + worldNormalY * weights.y + worldNormalZ * weights.z);
+    // Tangent-space normal from texture
+    vec3 tNormal = texture(normalTexture, TexCoords).rgb * 2.0 - 1.0;
+    // Construct TBN matrix to transform from tangent space to world space
+    mat3 TBN = mat3(WorldTangent, WorldBitangent, WorldNormal);
+    norm = normalize(TBN * tNormal);
   } else {
     norm = WorldNormal;
   }
 
-  // Metallic & Roughness
+  // Metallic & Roughness - standard UV mapping
   float metallic = metallicFactor;
   float roughness = roughnessFactor;
   if (hasMetallicRoughnessTexture) {
-    vec3 mrX = texture(metallicRoughnessTexture, FragPos.zy * triplanarScale).rgb;
-    vec3 mrY = texture(metallicRoughnessTexture, FragPos.xz * triplanarScale).rgb;
-    vec3 mrZ = texture(metallicRoughnessTexture, FragPos.xy * triplanarScale).rgb;
-    vec3 mr = mrX * weights.x + mrY * weights.y + mrZ * weights.z;
+    vec3 mr = texture(metallicRoughnessTexture, TexCoords).rgb;
     metallic *= mr.b;
     roughness *= mr.g;
   }

@@ -101,6 +101,7 @@ utils::Result<PhysicsObject> PhysicsFactory::createStaticMeshPhysicsObject(std::
   btTransform startTransform;
   startTransform.setOrigin(btVector3(transform.position.x, transform.position.y, transform.position.z));
   startTransform.setRotation(btQuaternion(transform.rotation.x, transform.rotation.y, transform.rotation.z, transform.rotation.w));
-  auto *body = new btRigidBody(0.0f, nullptr, shape);
+  auto *motionState = new btDefaultMotionState(startTransform);
+  auto *body = new btRigidBody(0.0f, motionState, shape);
   return PhysicsObject(shape, body);
 }

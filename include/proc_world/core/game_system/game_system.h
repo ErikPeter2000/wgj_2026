@@ -12,6 +12,9 @@
 #include "proc_world/core/utils/resource_store.h"
 #include "proc_world/core/utils/result.h"
 
+#include <unordered_map>
+#include <string>
+
 namespace proc_world::game_system {
 
 /// @struct ResizeRequest
@@ -32,7 +35,7 @@ public:
   utils::ResourceStore<graphics::Mesh> meshStore;                     ///< Mesh store.
   std::optional<std::unique_ptr<input::InputHandler>> inputHandler;   ///< Input handler.
   std::optional<std::unique_ptr<physics::PhysicsWorld>> physicsWorld; ///< Physics world.
-  std::optional<utils::Handle<graphics::Shader>> defaultShaderHandle; ///< Handle to the default shader.
+  float elapsedTime = 0.0f;                                            ///< Total elapsed time since initialization.
 
   /// @brief Constructor.
   GameSystem() = default;
@@ -56,14 +59,15 @@ public:
   /// @param handler The input handler to set.
   void setInputHandler(input::InputHandler &&handler);
 
-  /// @brief Sets the default shader by adding it to the shader store and storing its handle.
-  /// @param shader The shader to set as the default.
-  inline utils::Handle<graphics::Shader> setDefaultShader(graphics::
-                                                              Shader &&shader) {
-    auto handle = shaderStore.add(std::move(shader));
-    defaultShaderHandle = handle;
-    return handle;
-  }
+  /// @brief Stores a shader handle by its name.
+  /// @param name The name of the shader.
+  /// @param handle The handle to the shader.
+  void setShaderHandle(std::string_view name, utils::Handle<graphics::Shader> handle);
+
+  /// @brief Gets a shader handle by its name.
+  /// @param name The name of the shader to retrieve.
+  /// @return Result containing the shader handle or an error if not found.
+  utils::Result<utils::Handle<graphics::Shader>> getShaderHandle(std::string_view name);
 
   /// @brief Performs a full frame pass.
   ///
@@ -95,6 +99,7 @@ private:
   float lastTime = 0.0f;                 ///< Time of the last frame.
   float deltaTime = 0.0f;                ///< Time difference between the last two frames.
   ResizeRequest resizeRequest;           ///< Pending resize request.
+  std::unordered_map<std::string, utils::Handle<graphics::Shader>> shaderHandleMap; ///< Mapping of shader names to handles.
 
   /// @brief Utility to resize a framebuffer object (FBO) and associated textures.
   /// @param width New width.

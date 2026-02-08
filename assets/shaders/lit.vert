@@ -12,6 +12,8 @@ uniform mat4 projection;
 out vec3 FragPos;
 out vec2 TexCoords;
 out vec3 WorldNormal;
+out vec3 WorldTangent;
+out vec3 WorldBitangent;
 
 void main()
 {
@@ -20,5 +22,8 @@ void main()
   
   FragPos = worldPos.xyz;
   TexCoords = aTexCoords;
-  WorldNormal = normalize(mat3(transpose(inverse(model))) * aNormal);
+  mat3 normalMatrix = mat3(transpose(inverse(model)));
+  WorldNormal = normalize(normalMatrix * aNormal);
+  WorldTangent = normalize(normalMatrix * aTangent);
+  WorldBitangent = normalize(normalMatrix * aBitangent);
 }
