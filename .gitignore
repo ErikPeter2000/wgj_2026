@@ -1,5 +1,6 @@
 # Custom
 /blender
+compile_commands.json
 
 # Help tools that honor '.gitignore' (redundant for Git itself).
 /.git

@@ -8,6 +8,7 @@ The primary language is C++.
 - [GLM](https://github.com/g-truc/glm): OpenGL Mathematics for linear algebra and transformations.
 - [stb](https://github.com/nothings/stb): Single-file public domain libraries for images.
 - [tinygltf](https://github.com/syoyo/tinygltf): Header-only C++11 Tiny GLTF 2.0 library, for model management.
+- [bullet3](https://github.com/bulletphysics/bullet3): Bullet Physics Library for physics simulation.
 
 ## Project Structure
 ```text
@@ -30,6 +31,8 @@ The primary language is C++.
 - C++17 compatible compiler (GCC/Clang)
 - CMake 3.10 or higher
 - OpenGL development headers
+- GLFW for window management and input handling
+- Bullet Physics Library
 
 ### Using the build script
 The simplest way to build the project is using the provided shell script:
