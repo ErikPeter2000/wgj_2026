@@ -2,6 +2,7 @@
 
 A custom game and engine developed from scratch for the Warwick Game Jam in January of 2026.
 The primary language is C++.
+Rendering is done using OpenGL, physics is handled by the Bullet Physics Library, and asset management is done using stb and tinygltf.
 
 ## Libraries Used
 - [GLAD](https://glad.dav1d.de/): OpenGL Loader Generator.
@@ -54,3 +55,8 @@ cmake ..
 make
 ./wgj_2026
 ```
+
+## Texture and Model Credits
+- [Poly Haven](https://polyhaven.com/textures): Textures in this game are sourced from Texture Haven, who provide graphics assets under the CC0 license.
+
+All 3D models were created by the developer using Blender. Any assets may be used without credit.
