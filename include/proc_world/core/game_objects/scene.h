@@ -25,6 +25,16 @@ public:
   /// @return Result containing a const pointer to the game object or an error message.
   utils::Result<const GameObject *> getGameObjectConst(size_t index) const;
 
+  /// @brief Gets a game object by name.
+  /// @param name The name of the game object to retrieve.
+  /// @return Pointer to the game object if found, nullptr otherwise.
+  GameObject *getGameObjectByName(std::string_view name);
+
+  /// @brief Gets a const game object by name.
+  /// @param name The name of the game object to retrieve.
+  /// @return Const pointer to the game object if found, nullptr otherwise.
+  const GameObject *getGameObjectByNameConst(std::string_view name) const;
+
   /// @brief Adds a game object to the scene.
   /// @param gameObject The game object to add.
   /// @return Result containing the handle of the added game object or an error message.

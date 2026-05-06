@@ -21,6 +21,8 @@ public:
 
   utils::Result<utils::Handle<PhysicsObject>> addPhysicsObject(PhysicsObject &&physicsObject);
 
+  utils::Result<void> setPhysicsObjectActive(const utils::Handle<PhysicsObject> &handle, bool active);
+
   utils::Result<PhysicsObject *> getPhysicsObject(const utils::Handle<PhysicsObject> &handle);
 
   utils::Result<void> update(float dt);

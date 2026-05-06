@@ -30,10 +30,10 @@ int main() {
   gameSystem.setShaderHandle("lit", litShaderHandle);
 
   auto litTriplanarShader = graphics::ShaderFactory::createShaderFromFiles(
-                               "lit_triplanar",
-                               "assets/shaders/lit_triplanar.vert",
-                               "assets/shaders/lit_triplanar.frag")
-                               .unwrap();
+                                "lit_triplanar",
+                                "assets/shaders/lit_triplanar.vert",
+                                "assets/shaders/lit_triplanar.frag")
+                                .unwrap();
   auto litTriplanarShaderHandle = gameSystem.shaderStore.add(std::move(litTriplanarShader));
   gameSystem.setShaderHandle("lit_triplanar", litTriplanarShaderHandle);
 
@@ -140,6 +140,53 @@ int main() {
   };
   torchObject.addComponent<game_objects::GenericComponent>(torchBehaviour).unwrap();
   auto torchIndex = scene.addGameObject(std::move(torchObject)).unwrap();
+
+  bool *hasKey = new bool(false);
+  auto *keyObject = scene.getGameObjectByName("key");
+  auto *keyLight = scene.getGameObjectByName("key_light");
+  auto *playerObject = scene.getGameObjectByName("PlayerBody");
+  auto keyBehaviour = [=](game_system::GameSystem &gameSystem, game_objects::GameObject &gameObject) -> utils::Result<void> {
+    if (*hasKey) {
+      gameObject.setActive(false);
+      keyLight->setActive(false);
+    }
+
+    float distanceThreshold = 2.0f;
+    auto keyPosition = gameObject.transform.position;
+    auto playerPosition = playerObject->transform.position;
+    float distance = glm::distance(keyPosition, playerPosition);
+    if (distance < distanceThreshold) {
+      *hasKey = true;
+    }
+
+    return utils::Result<void>();
+  };
+  keyObject->addComponent<game_objects::GenericComponent>(keyBehaviour).unwrap();
+
+  auto *doorClosed = scene.getGameObjectByName("exit_door_closed");
+  auto *doorOpen = scene.getGameObjectByName("exit_door_open");
+  auto doorBehaviour = [=](game_system::GameSystem &gameSystem, game_objects::GameObject &gameObject) -> utils::Result<void> {
+    if (!*hasKey) {
+      return utils::Result<void>();
+    }
+
+    float distanceThreshold = 2.0f;
+    auto keyPosition = gameObject.transform.position;
+    auto playerPosition = playerObject->transform.position;
+    float distance = glm::distance(keyPosition, playerPosition);
+    if (distance < distanceThreshold && *hasKey) {
+      doorClosed->setActive(false);
+      doorOpen->setActive(true);
+      // deactivate RigidBody to allow player to pass through
+      if (auto rigidBody = gameObject.getComponent<game_objects::RigidBody>()) {
+        auto physicsWorld = gameSystem.physicsWorld->get();
+        physicsWorld->setPhysicsObjectActive(rigidBody->internalObject, false).unwrap();
+      }
+    }
+
+    return utils::Result<void>();
+  };
+  doorClosed->addComponent<game_objects::GenericComponent>(doorBehaviour).unwrap();
 
   while (!gameSystem.shouldClose()) {
     gameSystem.framePass(scene).unwrap();

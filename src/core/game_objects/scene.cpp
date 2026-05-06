@@ -22,6 +22,24 @@ utils::Result<const GameObject *> Scene::getGameObjectConst(size_t index) const 
   return utils::Result<const GameObject *>(gameObjects[index].get());
 }
 
+GameObject *Scene::getGameObjectByName(std::string_view name) {
+  for (auto &gameObject : gameObjects) {
+    if (gameObject->name == name) {
+      return gameObject.get();
+    }
+  }
+  return nullptr;
+}
+
+const GameObject *Scene::getGameObjectByNameConst(std::string_view name) const {
+  for (auto &gameObject : gameObjects) {
+    if (gameObject->name == name) {
+      return gameObject.get();
+    }
+  }
+  return nullptr;
+}
+
 utils::Result<size_t> Scene::addGameObject(GameObject &&gameObject) {
   return processNewGameObject(std::move(gameObject));
 }
@@ -63,7 +81,7 @@ utils::Result<size_t> Scene::processNewGameObject(GameObject &&gameObject) {
   }
 
   gameObjects.push_back(std::make_unique<GameObject>(std::move(gameObject)));
-  gameObjects[index]->lockComponents();
+  gameObjects[index]->syncComponents();
 
   return utils::Result<size_t>(index);
 }

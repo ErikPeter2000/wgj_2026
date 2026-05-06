@@ -9,7 +9,7 @@
 using namespace proc_world;
 using namespace proc_world::physics;
 
-utils::Result<PhysicsObject> PhysicsFactory::createBoxPhysicsObject(float width, float height, float depth, float mass, const game_objects::Transform &transform) {
+utils::Result<PhysicsObject> PhysicsFactory::createBoxPhysicsObject(float width, float height, float depth, float mass, const game_objects::Transform &transform, bool staticObject) {
   auto shape = new btBoxShape(btVector3(width / 2.0f, height / 2.0f, depth / 2.0f));
   btVector3 inertia(0, 0, 0);
   if (mass > 0.0f) {
@@ -24,10 +24,14 @@ utils::Result<PhysicsObject> PhysicsFactory::createBoxPhysicsObject(float width,
   auto *body = new btRigidBody(mass, motionState, shape, inertia);
   body->setLinearVelocity(btVector3(0, 0, 0));
   body->setAngularVelocity(btVector3(0, 0, 0));
+  if (staticObject) {
+    body->setCollisionFlags(body->getCollisionFlags() | btCollisionObject::CF_STATIC_OBJECT);
+    body->setActivationState(ACTIVE_TAG);
+  }
   return PhysicsObject(shape, body, motionState);
 }
 
-utils::Result<PhysicsObject> PhysicsFactory::createSpherePhysicsObject(float radius, float mass, const game_objects::Transform &transform) {
+utils::Result<PhysicsObject> PhysicsFactory::createSpherePhysicsObject(float radius, float mass, const game_objects::Transform &transform, bool staticObject) {
   auto shape = new btSphereShape(radius);
   btVector3 inertia(0, 0, 0);
   if (mass > 0.0f) {
@@ -41,10 +45,14 @@ utils::Result<PhysicsObject> PhysicsFactory::createSpherePhysicsObject(float rad
   auto *body = new btRigidBody(mass, motionState, shape, inertia);
   body->setLinearVelocity(btVector3(0, 0, 0));
   body->setAngularVelocity(btVector3(0, 0, 0));
+  if (staticObject) {
+    body->setCollisionFlags(body->getCollisionFlags() | btCollisionObject::CF_STATIC_OBJECT);
+    body->setActivationState(ACTIVE_TAG);
+  }
   return PhysicsObject(shape, body, motionState);
 }
 
-utils::Result<PhysicsObject> PhysicsFactory::createCapsulePhysicsObject(float radius, float height, float mass, const game_objects::Transform &transform) {
+utils::Result<PhysicsObject> PhysicsFactory::createCapsulePhysicsObject(float radius, float height, float mass, const game_objects::Transform &transform, bool staticObject) {
   auto shape = new btCapsuleShape(radius, height);
   btVector3 inertia(0, 0, 0);
   if (mass > 0.0f) {
@@ -58,6 +66,10 @@ utils::Result<PhysicsObject> PhysicsFactory::createCapsulePhysicsObject(float ra
   auto *body = new btRigidBody(mass, motionState, shape, inertia);
   body->setLinearVelocity(btVector3(0, 0, 0));
   body->setAngularVelocity(btVector3(0, 0, 0));
+  if (staticObject) {
+    body->setCollisionFlags(body->getCollisionFlags() | btCollisionObject::CF_STATIC_OBJECT);
+    body->setActivationState(ACTIVE_TAG);
+  }
   return PhysicsObject(shape, body, motionState);
 }
 

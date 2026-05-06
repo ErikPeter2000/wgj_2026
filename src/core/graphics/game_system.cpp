@@ -217,6 +217,10 @@ utils::Result<void> GameSystem::physicsPass(game_objects::Scene &scene) {
 
     // Update game object transforms from physics simulation
     for (auto *gameObject : scene.getGameObjectsWithComponent<game_objects::RigidBody>()) {
+      // Skip if game object is not active
+      if (!gameObject->isActive()) {
+        continue;
+      }
       if (auto rigidBody = gameObject->getComponent<game_objects::RigidBody>()) {
         PROPAGATE_ERROR(rigidBody->updateFromPhysics(**physicsWorld));
       }
@@ -227,6 +231,10 @@ utils::Result<void> GameSystem::physicsPass(game_objects::Scene &scene) {
 
 utils::Result<void> GameSystem::genericComponentPass(game_objects::Scene &scene) {
   for (auto *gameObject : scene.getGameObjectsWithComponent<game_objects::GenericComponent>()) {
+    // Skip if game object is not active
+    if (!gameObject->isActive()) {
+      continue;
+    }
     if (auto genericComponent = gameObject->getComponent<game_objects::GenericComponent>()) {
       PROPAGATE_ERROR(genericComponent->execute(*this));
     }
@@ -271,6 +279,11 @@ utils::Result<void> GameSystem::registerFramebufferResizeHandler(graphics::Graph
 }
 
 utils::Result<void> GameSystem::drawGameObject(const game_objects::GameObject &gameObject, game_objects::GameObject &cameraGameObject, game_objects::Scene &scene) {
+  // Skip if game object is not active
+  if (!gameObject.isActive()) {
+    return utils::Result<void>();
+  }
+
   // Get MeshRenderer component
   auto meshRenderer = gameObject.getComponent<game_objects::MeshRenderer>();
   if (!meshRenderer) {

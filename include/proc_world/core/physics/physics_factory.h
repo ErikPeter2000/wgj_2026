@@ -11,11 +11,11 @@ namespace proc_world::physics {
 
 class PhysicsFactory {
 public:
-  static utils::Result<PhysicsObject> createBoxPhysicsObject(float width, float height, float depth, float mass, const game_objects::Transform &transform);
+  static utils::Result<PhysicsObject> createBoxPhysicsObject(float width, float height, float depth, float mass, const game_objects::Transform &transform, bool staticObject = false);
 
-  static utils::Result<PhysicsObject> createSpherePhysicsObject(float radius, float mass, const game_objects::Transform &transform);
+  static utils::Result<PhysicsObject> createSpherePhysicsObject(float radius, float mass, const game_objects::Transform &transform, bool staticObject = false);
 
-  static utils::Result<PhysicsObject> createCapsulePhysicsObject(float radius, float height, float mass, const game_objects::Transform &transform);
+  static utils::Result<PhysicsObject> createCapsulePhysicsObject(float radius, float height, float mass, const game_objects::Transform &transform, bool staticObject = false);
 
   static utils::Result<PhysicsObject> createStaticMeshPhysicsObject(std::vector<graphics::Mesh *> meshes, std::string_view positionAttributeName, const game_objects::Transform &transform);
 };

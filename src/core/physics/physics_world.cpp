@@ -31,6 +31,16 @@ utils::Result<utils::Handle<PhysicsObject>> PhysicsWorld::addPhysicsObject(Physi
   return utils::Result<utils::Handle<PhysicsObject>>(handle);
 }
 
+utils::Result<void> PhysicsWorld::setPhysicsObjectActive(const utils::Handle<PhysicsObject> &handle, bool active) {
+  auto physicsObjectResult = physicsObjects.get(handle);
+  if (physicsObjectResult.hasError()) {
+    return utils::Result<utils::Handle<PhysicsObject>>(physicsObjectResult.error());
+  }
+  PhysicsObject *obj = physicsObjectResult.value();
+  obj->active = active;
+  return utils::Result<void>();
+}
+
 utils::Result<PhysicsObject *> PhysicsWorld::getPhysicsObject(const utils::Handle<PhysicsObject> &handle) {
   return physicsObjects.get(handle);
 }
@@ -40,6 +50,18 @@ utils::Result<void> PhysicsWorld::update(float dt) {
     return utils::Result<void>(std::string("Physics world not initialized"));
   }
   if (enabled) {
+    // Update activation state for all physics objects
+    for (const auto &slot : physicsObjects) {
+      auto &object = slot.resource;
+      if (object.rigidBody) {
+        if (object.active) {
+          object.rigidBody->activate();
+        } else {
+          object.rigidBody->setActivationState(DISABLE_SIMULATION);
+        }
+      }
+    }
+
     // Use fixed timestep with sub-stepping for stable simulation
     // maxSubSteps=10, fixedTimeStep=1/60 ensures stability even with variable framerates
     world->stepSimulation(dt, 10, 1.0f / 60.0f);

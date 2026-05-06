@@ -74,6 +74,11 @@ public:
   /// @brief Locks the components of the game object, preventing further additions.
   inline void lockComponents() {
     componentsLocked = true;
+    syncComponents();
+  }
+
+  /// @brief Locks the components of the game object, preventing further additions.
+  inline void syncComponents() {
     for (auto &component : components) {
       component->setOwner(this);
     }
@@ -85,9 +90,23 @@ public:
     return componentsLocked;
   }
 
+  /// @brief Checks if the game object is active.
+  /// @return True if active, false otherwise.
+  inline bool isActive() const {
+    return active;
+  }
+
+  /// @brief Sets the active state of the game object.
+  /// When inactive, rendering and component behavior will not be evaluated.
+  /// @param value True to activate, false to deactivate.
+  inline void setActive(bool value) {
+    active = value;
+  }
+
 private:
   std::vector<std::unique_ptr<Component>> components; ///< List of components attached to the game object.
   bool componentsLocked = false;                      ///< Flag to lock components from further modification.
+  bool active = true;                                 ///< Flag to determine if the game object is active.
 };
 
 } // namespace proc_world::game_objects

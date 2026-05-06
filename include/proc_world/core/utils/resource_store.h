@@ -68,6 +68,18 @@ public:
     return Result<T *>(&slot.resource);
   }
 
+  /// @brief Returns a constant iterator to the beginning of the resource slots.
+  /// @return Const iterator to the beginning.
+  inline typename std::vector<Slot<T>>::const_iterator begin() const {
+    return slots.cbegin();
+  }
+
+  /// @brief Returns a constant iterator to the end of the resource slots.
+  /// @return Const iterator to the end.
+  inline typename std::vector<Slot<T>>::const_iterator end() const {
+    return slots.cend();
+  }
+
 private:
   std::vector<Slot<T>> slots;      ///< The vector of slots storing resources.
   std::vector<size_t> freeIndices; ///< The vector of free indices for resource reuse.

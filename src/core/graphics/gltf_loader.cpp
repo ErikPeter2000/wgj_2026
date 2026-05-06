@@ -177,6 +177,8 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
       const tinygltf::Value &colliderValue = node.extras.Get("physics_collider");
       if (physicsValue.Get<bool>() && colliderValue.IsString()) {
         // Create physics object based on collider type
+        auto isStatic = node.extras.Has("physics_static") && node.extras.Get("physics_static").Get<bool>();
+
         std::string colliderType = colliderValue.Get<std::string>();
         utils::Result<physics::PhysicsObject> physicsObjectResult = [&] {
           if (colliderType == "box") {
@@ -187,11 +189,11 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
             auto width = static_cast<float>(dimensions.Get(0).Get<double>());
             auto height = static_cast<float>(dimensions.Get(1).Get<double>());
             auto depth = static_cast<float>(dimensions.Get(2).Get<double>());
-            return physics::PhysicsFactory::createBoxPhysicsObject(width, height, depth, 1.0f, gameObject.transform);
+            return physics::PhysicsFactory::createBoxPhysicsObject(width, height, depth, 1.0f, gameObject.transform, isStatic);
           } else if (colliderType == "sphere") {
-            return physics::PhysicsFactory::createSpherePhysicsObject(0.5f, 1.0f, gameObject.transform);
+            return physics::PhysicsFactory::createSpherePhysicsObject(0.5f, 1.0f, gameObject.transform, isStatic);
           } else if (colliderType == "capsule") {
-            return physics::PhysicsFactory::createCapsulePhysicsObject(0.5f, 1.0f, 1.0f, gameObject.transform);
+            return physics::PhysicsFactory::createCapsulePhysicsObject(0.5f, 1.0f, 1.0f, gameObject.transform, isStatic);
           } else if (colliderType == "mesh") {
             std::vector<Mesh *> meshes;
             meshes.reserve(meshIndexMap[node.mesh].size());
@@ -215,13 +217,18 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
         auto physicsObjectHandle = physicsObjectHandleResult.value();
 
         // Add physics component to game object if not static
-        auto isStatic = node.extras.Has("physics_static") && node.extras.Get("physics_static").Get<bool>();
         if (colliderType != "mesh" && !isStatic) {
           auto addComponentResult = gameObject.addComponent<game_objects::RigidBody>(physicsObjectHandle);
           PROPAGATE_ERROR(addComponentResult);
         }
       }
     }
+
+    // Set active state
+    if (node.extras.Has("active")) {
+      gameObject.setActive(node.extras.Get("active").Get<bool>());
+    }
+
     PROPAGATE_ERROR(scene.addGameObject(std::move(gameObject)));
   }
 

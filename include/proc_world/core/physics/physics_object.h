@@ -9,6 +9,7 @@ public:
   btCollisionShape *collisionShape;
   btRigidBody *rigidBody;
   btMotionState *motionState;
+  bool active = true;
 
   PhysicsObject(btCollisionShape *shape, btRigidBody *body)
       : collisionShape(shape), rigidBody(body), motionState(nullptr) {}
