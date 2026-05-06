@@ -25,7 +25,7 @@
     }                       \
   }
 
-namespace proc_world::utils {
+namespace wgj_2026::utils {
 
 /// @class Result<T>
 /// @brief A template class to encapsulate operation results, supporting both
@@ -185,4 +185,4 @@ private:
   std::vector<std::string> errors_; ///< Error messages of combined results.
 };
 
-} // namespace proc_world::utils
+} // namespace wgj_2026::utils

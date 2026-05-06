@@ -1,15 +1,15 @@
 #pragma once
 
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/game_objects/transform.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/game_objects/transform.h"
+#include "wgj_2026/core/utils/result.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <memory>
 #include <vector>
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @concept ComponentType
 /// @brief Concept to ensure a type is derived from Component.
@@ -109,4 +109,4 @@ private:
   bool active = true;                                 ///< Flag to determine if the game object is active.
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

@@ -5,7 +5,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include <vector>
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @class Transform
 /// @brief Represents the position, rotation, and scale of a game object.
@@ -52,4 +52,4 @@ public:
   static Transform fromMatrix(const std::vector<double> &matrixData);
 };
 
-}; // namespace proc_world::game_objects
+}; // namespace wgj_2026::game_objects

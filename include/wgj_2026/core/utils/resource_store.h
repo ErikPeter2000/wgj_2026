@@ -3,10 +3,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "proc_world/core/utils/handle.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/utils/handle.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::utils {
+namespace wgj_2026::utils {
 
 /// @struct Slot
 /// @brief A slot structure to hold a resource
@@ -108,4 +108,4 @@ private:
   }
 };
 
-} // namespace proc_world::utils
+} // namespace wgj_2026::utils

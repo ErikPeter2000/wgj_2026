@@ -5,11 +5,11 @@
 #include <variant>
 #include <vector>
 
-#include "proc_world/core/graphics/shader.h"
-#include "proc_world/core/graphics/texture.h"
-#include "proc_world/core/utils/handle.h"
+#include "wgj_2026/core/graphics/shader.h"
+#include "wgj_2026/core/graphics/texture.h"
+#include "wgj_2026/core/utils/handle.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @typedef MaterialValue
 /// @brief A variant type representing possible material uniform values.
@@ -31,4 +31,4 @@ struct Material {
   std::unordered_map<std::string, MaterialValue> uniformValues; ///< Material uniforms values.
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

@@ -2,10 +2,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug proc_world",
+            "name": "Debug wgj_2026",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/proc_world",
+            "program": "${workspaceFolder}/build/wgj_2026",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

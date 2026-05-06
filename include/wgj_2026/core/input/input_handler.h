@@ -7,10 +7,10 @@
 #include <variant>
 #include <vector>
 
-#include "proc_world/core/input/enums.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/input/enums.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::input {
+namespace wgj_2026::input {
 
 /// @typedef BooleanInput
 /// @brief Represents a boolean input, which can be a key or a mouse button.
@@ -141,4 +141,4 @@ private:
   std::unordered_map<std::string, InputAxis> axes;  ///< Map of input axes by name.
 };
 
-} // namespace proc_world::input
+} // namespace wgj_2026::input

@@ -1,21 +1,21 @@
 #pragma once
 
-#include "proc_world/core/game_objects/scene.h"
-#include "proc_world/core/graphics/graphics.h"
-#include "proc_world/core/graphics/material.h"
-#include "proc_world/core/graphics/post_processor.h"
-#include "proc_world/core/graphics/shader.h"
-#include "proc_world/core/graphics/texture.h"
-#include "proc_world/core/input/input_handler.h"
-#include "proc_world/core/physics/physics_world.h"
-#include "proc_world/core/utils/handle.h"
-#include "proc_world/core/utils/resource_store.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/scene.h"
+#include "wgj_2026/core/graphics/graphics.h"
+#include "wgj_2026/core/graphics/material.h"
+#include "wgj_2026/core/graphics/post_processor.h"
+#include "wgj_2026/core/graphics/shader.h"
+#include "wgj_2026/core/graphics/texture.h"
+#include "wgj_2026/core/input/input_handler.h"
+#include "wgj_2026/core/physics/physics_world.h"
+#include "wgj_2026/core/utils/handle.h"
+#include "wgj_2026/core/utils/resource_store.h"
+#include "wgj_2026/core/utils/result.h"
 
 #include <unordered_map>
 #include <string>
 
-namespace proc_world::game_system {
+namespace wgj_2026::game_system {
 
 /// @struct ResizeRequest
 /// @brief Stores information about a pending window resize request.
@@ -165,4 +165,4 @@ private:
   utils::Result<void> bindMaterialTextures(const graphics::Material &material, const graphics::Shader &shader);
 };
 
-} // namespace proc_world::game_system
+} // namespace wgj_2026::game_system

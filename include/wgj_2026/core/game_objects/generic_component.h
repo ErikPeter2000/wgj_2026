@@ -2,11 +2,11 @@
 
 #include <functional>
 
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/game_system/game_system.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/game_system/game_system.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 using GenericComponentCallback = std::function<utils::Result<void>(game_system::GameSystem &, GameObject &gameObject)>;
 
@@ -26,4 +26,4 @@ public:
   }
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

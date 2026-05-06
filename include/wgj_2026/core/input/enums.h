@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace proc_world::input {
+namespace wgj_2026::input {
 
 /// @enum KEY
 /// @brief Enum representing keyboard keys, recognised by the input system.
@@ -40,4 +40,4 @@ enum class MOUSE_MOVE : size_t {
   MOVE_Y
 };
 
-} // namespace proc_world::input
+} // namespace wgj_2026::input

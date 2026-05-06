@@ -2,9 +2,9 @@
 
 #include <vector>
 
-#include "proc_world/core/graphics/mesh.h"
+#include "wgj_2026/core/graphics/mesh.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @class MeshFactory
 /// @brief Factory class for creating mesh instances.
@@ -68,4 +68,4 @@ private:
   static utils::Result<void> initEbo(Mesh &mesh);
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

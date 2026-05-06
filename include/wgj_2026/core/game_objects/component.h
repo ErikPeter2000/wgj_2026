@@ -4,7 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 class GameObject; // Forward declaration of GameObject to avoid circular dependency.
 
@@ -47,4 +47,4 @@ protected:
 //   }
 // };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

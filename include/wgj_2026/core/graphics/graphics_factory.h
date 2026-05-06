@@ -3,10 +3,10 @@
 #include <cstdint>
 #include <string_view>
 
-#include "proc_world/core/graphics/graphics.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/graphics/graphics.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @class GraphicsFactory
 /// @brief Factory class for creating Graphics instances.
@@ -22,4 +22,4 @@ public:
                                                 std::string_view title);
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

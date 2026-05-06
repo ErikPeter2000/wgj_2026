@@ -1,4 +1,4 @@
-#include "proc_world/core/physics/physics_factory.h"
+#include "wgj_2026/core/physics/physics_factory.h"
 
 #include <btBulletDynamicsCommon.h>
 #include <glm/gtc/quaternion.hpp>
@@ -6,8 +6,8 @@
 #include <string_view>
 #include <vector>
 
-using namespace proc_world;
-using namespace proc_world::physics;
+using namespace wgj_2026;
+using namespace wgj_2026::physics;
 
 utils::Result<PhysicsObject> PhysicsFactory::createBoxPhysicsObject(float width, float height, float depth, float mass, const game_objects::Transform &transform, bool staticObject) {
   auto shape = new btBoxShape(btVector3(width / 2.0f, height / 2.0f, depth / 2.0f));

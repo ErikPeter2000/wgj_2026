@@ -1,10 +1,10 @@
 #pragma once
 
-#include "proc_world/core/graphics/material.h"
-#include "proc_world/core/graphics/mesh.h"
-#include "proc_world/core/utils/handle.h"
+#include "wgj_2026/core/graphics/material.h"
+#include "wgj_2026/core/graphics/mesh.h"
+#include "wgj_2026/core/utils/handle.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @class PostProcessor
 /// @brief Manages a post-processing effect.
@@ -17,4 +17,4 @@ struct PostProcessor {
   utils::Handle<Mesh> postProcessMesh;         ///< Handle to the post-processing mesh.
   uint32_t postProcessFbo;                     ///< Framebuffer object ID for post-processing.
 };
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

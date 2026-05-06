@@ -3,12 +3,12 @@
 #include <btBulletDynamicsCommon.h>
 #include <memory>
 
-#include "proc_world/core/physics/physics_object.h"
-#include "proc_world/core/utils/handle.h"
-#include "proc_world/core/utils/resource_store.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/physics/physics_object.h"
+#include "wgj_2026/core/utils/handle.h"
+#include "wgj_2026/core/utils/resource_store.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::physics {
+namespace wgj_2026::physics {
 
 typedef btCollisionShape CollisionShape;
 
@@ -37,4 +37,4 @@ private:
   utils::ResourceStore<PhysicsObject> physicsObjects;
 };
 
-} // namespace proc_world::physics
+} // namespace wgj_2026::physics

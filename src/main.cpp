@@ -1,17 +1,17 @@
 #include <glm/gtc/quaternion.hpp>
 #include <stdint.h>
 
-#include "proc_world/core/game_objects/game_object_factory.h"
-#include "proc_world/core/game_objects/generic_component.h"
-#include "proc_world/core/game_objects/light.h"
-#include "proc_world/core/game_objects/rigid_body.h"
-#include "proc_world/core/game_system/game_system.h"
-#include "proc_world/core/game_system/gltf_loader.h"
-#include "proc_world/core/graphics/shader_factory.h"
-#include "proc_world/core/input/input_handler_factory.h"
-#include "proc_world/core/physics/physics_factory.h"
+#include "wgj_2026/core/game_objects/game_object_factory.h"
+#include "wgj_2026/core/game_objects/generic_component.h"
+#include "wgj_2026/core/game_objects/light.h"
+#include "wgj_2026/core/game_objects/rigid_body.h"
+#include "wgj_2026/core/game_system/game_system.h"
+#include "wgj_2026/core/game_system/gltf_loader.h"
+#include "wgj_2026/core/graphics/shader_factory.h"
+#include "wgj_2026/core/input/input_handler_factory.h"
+#include "wgj_2026/core/physics/physics_factory.h"
 
-using namespace proc_world;
+using namespace wgj_2026;
 
 int main() {
   game_system::GameSystem gameSystem;
@@ -37,7 +37,7 @@ int main() {
   auto litTriplanarShaderHandle = gameSystem.shaderStore.add(std::move(litTriplanarShader));
   gameSystem.setShaderHandle("lit_triplanar", litTriplanarShaderHandle);
 
-  auto scene = game_system::GltfLoader::loadFromGltfBinary("assets/models/proc_world.glb", gameSystem).unwrap();
+  auto scene = game_system::GltfLoader::loadFromGltfBinary("assets/models/wgj_2026.glb", gameSystem).unwrap();
   auto *scenePtr = &scene;
 
   auto cameraObject = game_objects::GameObjectFactory::createCameraGameObject(

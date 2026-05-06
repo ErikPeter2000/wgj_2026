@@ -16,7 +16,7 @@ The primary language is C++.
 ├── assets/             # Game assets (models, shaders, textures)
 ├── blender/            # Source files for 3D models and textures
 ├── include/            # Header files
-│   ├── proc_world/     # Core engine and game logic headers
+│   ├── wgj_2026/       # Core engine and game logic headers
 │   └── (libraries)/    # Third-party library headers
 ├── src/                # Implementation files
 │   ├── core/           # Engine core systems (physics, graphics, input)
@@ -25,10 +25,15 @@ The primary language is C++.
 └── CMakeLists.txt      # CMake configuration
 ```
 
+## Game Controls
+ - WASD to move.
+ - Mouse to look.
+ - Shift to sprint.
+
 ## Building and Running
 
 ### Prerequisites
-- C++17 compatible compiler (GCC/Clang)
+- C++23 compatible compiler (GCC/Clang)
 - CMake 3.10 or higher
 - OpenGL development headers
 - GLFW for window management and input handling
@@ -47,5 +52,5 @@ Alternatively, you can use the standard CMake workflow:
 mkdir build && cd build
 cmake ..
 make
-./proc_world
+./wgj_2026
 ```

@@ -2,12 +2,12 @@
 
 #include <vector>
 
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/graphics/material.h"
-#include "proc_world/core/graphics/mesh.h"
-#include "proc_world/core/utils/handle.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/graphics/material.h"
+#include "wgj_2026/core/graphics/mesh.h"
+#include "wgj_2026/core/utils/handle.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @class MeshRenderer
 /// @brief Component for rendering a mesh with a material.
@@ -40,4 +40,4 @@ public:
   inline void addMesh(const utils::Handle<graphics::Mesh> &meshHandle) { meshes.push_back(meshHandle); }
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

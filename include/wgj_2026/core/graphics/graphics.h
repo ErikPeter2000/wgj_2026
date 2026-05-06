@@ -1,7 +1,7 @@
 #pragma once
 
-#include "proc_world/core/graphics/color.h"
-#include "proc_world/core/input/input_handler.h"
+#include "wgj_2026/core/graphics/color.h"
+#include "wgj_2026/core/input/input_handler.h"
 #ifndef GLAD_GL_H
 #include <glad/glad.h>
 
@@ -12,9 +12,9 @@
 #include <memory>
 #include <utility>
 
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @class Graphics
 /// @brief Manages the GLFW context and window.
@@ -110,4 +110,4 @@ private:
   glm::dvec2 lastMousePos;                                             ///< Last mouse position.
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

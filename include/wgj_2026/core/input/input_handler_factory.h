@@ -1,8 +1,8 @@
 #pragma once
 
-#include "proc_world/core/input/input_handler.h"
+#include "wgj_2026/core/input/input_handler.h"
 
-namespace proc_world::input {
+namespace wgj_2026::input {
 
 /// @class InputHandlerFactory
 /// @brief Factory class for creating InputHandler instances.
@@ -15,7 +15,7 @@ public:
   ///  - Look axes: "LookHorizontal", "LookVertical"
   ///
   /// @return The created InputHandler instance.
-  static proc_world::input::InputHandler createDefaultInputHandler();
+  static wgj_2026::input::InputHandler createDefaultInputHandler();
 };
 
-} // namespace proc_world::input
+} // namespace wgj_2026::input

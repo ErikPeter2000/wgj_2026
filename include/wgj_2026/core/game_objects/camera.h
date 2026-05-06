@@ -1,9 +1,9 @@
 #pragma once
 
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @class Camera
 /// @brief Component representing a camera in the scene.
@@ -37,4 +37,4 @@ public:
   utils::Result<glm::mat4> getViewMatrix() const;
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

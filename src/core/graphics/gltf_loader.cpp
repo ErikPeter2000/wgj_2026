@@ -1,23 +1,23 @@
-#include "proc_world/core/game_system/gltf_loader.h"
+#include "wgj_2026/core/game_system/gltf_loader.h"
 
 #include <glm/glm.hpp>
 #include <stdint.h>
 #include <string>
 #include <unordered_map>
 
-#include "proc_world/core/graphics/mesh_factory.h"
-#include "proc_world/core/graphics/texture_factory.h"
-#include "proc_world/core/physics/physics_factory.h"
+#include "wgj_2026/core/graphics/mesh_factory.h"
+#include "wgj_2026/core/graphics/texture_factory.h"
+#include "wgj_2026/core/physics/physics_factory.h"
 
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/game_objects/game_object.h"
-#include "proc_world/core/game_objects/light.h"
-#include "proc_world/core/game_objects/mesh_renderer.h"
-#include "proc_world/core/game_objects/rigid_body.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/game_objects/game_object.h"
+#include "wgj_2026/core/game_objects/light.h"
+#include "wgj_2026/core/game_objects/mesh_renderer.h"
+#include "wgj_2026/core/game_objects/rigid_body.h"
 
-using namespace proc_world;
-using namespace proc_world::graphics;
-using namespace proc_world::game_system;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
+using namespace wgj_2026::game_system;
 
 const char *BASE_COLOR_TEXTURE_UNIFORM = "baseColorTexture";
 const char *BASE_COLOR_UNIFORM = "baseColor";

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/physics/physics_object.h"
-#include "proc_world/core/physics/physics_world.h"
-#include "proc_world/core/utils/handle.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/physics/physics_object.h"
+#include "wgj_2026/core/physics/physics_world.h"
+#include "wgj_2026/core/utils/handle.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 // @class RigidBody
 // @brief Component representing a rigid body for physics simulation.
@@ -25,4 +25,4 @@ public:
   utils::Result<void> updateFromPhysics(physics::PhysicsWorld &physicsWorld);
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

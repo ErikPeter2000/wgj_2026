@@ -10,4 +10,4 @@ mkdir -p build
 cd build
 cmake ..
 make
-./proc_world
+./wgj_2026

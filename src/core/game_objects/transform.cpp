@@ -1,7 +1,7 @@
-#include "proc_world/core/game_objects/transform.h"
+#include "wgj_2026/core/game_objects/transform.h"
 
-using namespace proc_world;
-using namespace proc_world::game_objects;
+using namespace wgj_2026;
+using namespace wgj_2026::game_objects;
 
 Transform Transform::fromMatrix(const std::vector<double> &matrixData) {
   Transform transform;

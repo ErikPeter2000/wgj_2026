@@ -8,9 +8,9 @@
 #include <GLFW/glfw3.h>
 #endif
 
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @struct VertexAttribute
 /// @brief Represents a vertex attribute with its name and size.
@@ -72,4 +72,4 @@ public:
   utils::Result<VertexAttribute> getVertexAttribute(std::string_view name) const;
 };
 
-}; // namespace proc_world::graphics
+}; // namespace wgj_2026::graphics

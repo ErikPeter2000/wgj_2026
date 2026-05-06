@@ -1,9 +1,9 @@
-#include "proc_world/core/input/input_handler.h"
+#include "wgj_2026/core/input/input_handler.h"
 
 #include <algorithm>
 
-using namespace proc_world;
-using namespace proc_world::input;
+using namespace wgj_2026;
+using namespace wgj_2026::input;
 
 void InputHandler::update(float dt, const InputResponse &response) {
   // Clear just pressed states

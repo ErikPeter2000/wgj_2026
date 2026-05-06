@@ -2,10 +2,10 @@
 
 #include <string_view>
 
-#include "proc_world/core/graphics/shader.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/graphics/shader.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @class ShaderFactory
 /// @brief Factory class for creating Shader instances.
@@ -30,4 +30,4 @@ public:
                                                       std::string_view fragmentSource);
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

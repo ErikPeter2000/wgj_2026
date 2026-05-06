@@ -2,9 +2,9 @@
 
 #include <glm/glm.hpp>
 
-#include "proc_world/core/game_objects/component.h"
+#include "wgj_2026/core/game_objects/component.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @class Light
 /// @brief Component representing a light source in the scene.
@@ -32,4 +32,4 @@ public:
         innerAngle(innerAngle), outerAngle(outerAngle) {}
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

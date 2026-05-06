@@ -6,10 +6,10 @@
 #include <stdint.h>
 #include <vector>
 
-#include "proc_world/core/game_objects/game_object.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/game_object.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @class Scene
 /// @brief Container for managing game objects.
@@ -94,4 +94,4 @@ private:
   utils::Result<size_t> processNewGameObject(GameObject &&gameObject);
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

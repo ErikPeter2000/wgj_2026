@@ -1,11 +1,11 @@
-#include "proc_world/core/graphics/graphics_factory.h"
+#include "wgj_2026/core/graphics/graphics_factory.h"
 
 #include <glad/glad.h>
 
 #define LOCK_CURSOR
 
-using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
 
 utils::Result<Graphics> GraphicsFactory::createGraphics(uint32_t width, uint32_t height, std::string_view title) {
   // Initialize GLFW

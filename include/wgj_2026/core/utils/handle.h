@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace proc_world::utils {
+namespace wgj_2026::utils {
 
 /// @struct Handle
 /// @brief A generic handle structure for resource management.
@@ -40,4 +40,4 @@ private:
   bool valid = false; ///< Internal flag to indicate if the handle is valid.
 };
 
-} // namespace proc_world::utils
+} // namespace wgj_2026::utils

@@ -1,9 +1,9 @@
-#include "proc_world/core/graphics/texture_factory.h"
+#include "wgj_2026/core/graphics/texture_factory.h"
 
 #include <glad/glad.h>
 
-using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
 
 utils::Result<Texture> TextureFactory::createEmptyTexture(uint32_t width,
                                                           uint32_t height,

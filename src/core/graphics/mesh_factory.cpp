@@ -1,7 +1,7 @@
-#include "proc_world/core/graphics/mesh_factory.h"
+#include "wgj_2026/core/graphics/mesh_factory.h"
 
-using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
 
 utils::Result<Mesh> MeshFactory::createMeshNonIndexed(std::vector<float> &&vertices, std::vector<VertexAttribute> &&attributes) {
   // Create mesh

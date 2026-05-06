@@ -1,20 +1,20 @@
-#include "proc_world/core/game_system/game_system.h"
+#include "wgj_2026/core/game_system/game_system.h"
 
 #include <glad/glad.h>
 #include <variant>
 
-#include "proc_world/core/game_objects/camera.h"
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/game_objects/game_object.h"
-#include "proc_world/core/game_objects/generic_component.h"
-#include "proc_world/core/game_objects/light.h"
-#include "proc_world/core/game_objects/mesh_renderer.h"
-#include "proc_world/core/game_objects/rigid_body.h"
-#include "proc_world/core/graphics/graphics_factory.h"
-#include "proc_world/core/graphics/material.h"
-#include "proc_world/core/graphics/mesh_factory.h"
-#include "proc_world/core/graphics/shader_factory.h"
-#include "proc_world/core/graphics/texture_factory.h"
+#include "wgj_2026/core/game_objects/camera.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/game_objects/game_object.h"
+#include "wgj_2026/core/game_objects/generic_component.h"
+#include "wgj_2026/core/game_objects/light.h"
+#include "wgj_2026/core/game_objects/mesh_renderer.h"
+#include "wgj_2026/core/game_objects/rigid_body.h"
+#include "wgj_2026/core/graphics/graphics_factory.h"
+#include "wgj_2026/core/graphics/material.h"
+#include "wgj_2026/core/graphics/mesh_factory.h"
+#include "wgj_2026/core/graphics/shader_factory.h"
+#include "wgj_2026/core/graphics/texture_factory.h"
 
 const char *POST_PROCESS_SHADER_NAME = "post_process_shader";
 const char *POST_PROCESS_VERTEX_SHADER_PATH = "assets/shaders/post_process.vert";
@@ -32,8 +32,8 @@ const char *VIEW_POS_UNIFORM_NAME = "viewPos";
 const size_t MAX_LIGHTS = 16;
 const Color CLEAR_COLOR = {0.1f, 0.1f, 0.1f, 1.0f};
 
-using namespace proc_world;
-using namespace proc_world::game_system;
+using namespace wgj_2026;
+using namespace wgj_2026::game_system;
 
 GameSystem::~GameSystem() {
   // Clean up post-processor FBO

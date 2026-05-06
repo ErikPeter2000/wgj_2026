@@ -1,9 +1,9 @@
 #include <glad/glad.h>
 
-#include "proc_world/core/graphics/shader.h"
+#include "wgj_2026/core/graphics/shader.h"
 
-using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
 
 /// @brief Macro to check if the shader program is initialized.
 #define CHECK_SHADER_INITIALIZED()                                   \

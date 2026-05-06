@@ -2,7 +2,7 @@
 
 #include <btBulletDynamicsCommon.h>
 
-namespace proc_world::physics {
+namespace wgj_2026::physics {
 
 class PhysicsObject {
 public:
@@ -30,4 +30,4 @@ public:
   }
 };
 
-} // namespace proc_world::physics
+} // namespace wgj_2026::physics

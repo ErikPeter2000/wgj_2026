@@ -1,12 +1,12 @@
-#include "proc_world/core/graphics/shader_factory.h"
+#include "wgj_2026/core/graphics/shader_factory.h"
 
 #include <format>
 #include <fstream>
 #include <glad/glad.h>
 #include <string>
 
-using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
 
 utils::Result<Shader> ShaderFactory::createShaderFromFiles(std::string_view shaderName,
                                                            std::string_view vertexPath,

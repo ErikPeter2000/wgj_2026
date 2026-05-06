@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @enum TextureType
 /// @brief Enum representing different types of textures.
@@ -24,4 +24,4 @@ struct Texture {
   TextureType type;                   ///< Type of the texture (RGB, RGBA, DEPTH).
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

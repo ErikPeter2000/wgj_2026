@@ -3,13 +3,13 @@
 #include <glm/glm.hpp>
 #include <string_view>
 
-#include "proc_world/core/game_objects/game_object.h"
-#include "proc_world/core/graphics/material.h"
-#include "proc_world/core/graphics/mesh.h"
-#include "proc_world/core/utils/handle.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/game_object.h"
+#include "wgj_2026/core/graphics/material.h"
+#include "wgj_2026/core/graphics/mesh.h"
+#include "wgj_2026/core/utils/handle.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::game_objects {
+namespace wgj_2026::game_objects {
 
 /// @class GameObjectFactory
 /// @brief Factory class for creating GameObject instances with various components.
@@ -58,4 +58,4 @@ public:
                                                          float intensity);
 };
 
-} // namespace proc_world::game_objects
+} // namespace wgj_2026::game_objects

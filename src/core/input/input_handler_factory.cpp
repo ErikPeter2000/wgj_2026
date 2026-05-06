@@ -1,7 +1,7 @@
-#include "proc_world/core/input/input_handler_factory.h"
+#include "wgj_2026/core/input/input_handler_factory.h"
 
-using namespace proc_world;
-using namespace proc_world::input;
+using namespace wgj_2026;
+using namespace wgj_2026::input;
 
 InputHandler InputHandlerFactory::createDefaultInputHandler() {
   std::vector<InputAxis> defaultAxes = {

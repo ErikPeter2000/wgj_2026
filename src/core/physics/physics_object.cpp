@@ -1,7 +1,7 @@
-#include "proc_world/core/physics/physics_object.h"
+#include "wgj_2026/core/physics/physics_object.h"
 
-using namespace proc_world;
-using namespace proc_world::physics;
+using namespace wgj_2026;
+using namespace wgj_2026::physics;
 
 PhysicsObject::~PhysicsObject() {
   if (rigidBody) {

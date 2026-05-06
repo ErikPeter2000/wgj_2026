@@ -4,15 +4,15 @@
 #include <tinygltf/tiny_gltf.h>
 #include <vector>
 
-#include "proc_world/core/game_objects/scene.h"
-#include "proc_world/core/game_system/game_system.h"
-#include "proc_world/core/graphics/material.h"
-#include "proc_world/core/graphics/mesh.h"
-#include "proc_world/core/graphics/shader.h"
-#include "proc_world/core/utils/handle.h"
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/game_objects/scene.h"
+#include "wgj_2026/core/game_system/game_system.h"
+#include "wgj_2026/core/graphics/material.h"
+#include "wgj_2026/core/graphics/mesh.h"
+#include "wgj_2026/core/graphics/shader.h"
+#include "wgj_2026/core/utils/handle.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::game_system {
+namespace wgj_2026::game_system {
 
 /// @class GltfLoader
 /// @brief Utility class for loading glTF 2.0 binary files.
@@ -86,4 +86,4 @@ private:
                                         const tinygltf::Accessor &accessor);
 };
 
-}; // namespace proc_world::game_system
+}; // namespace wgj_2026::game_system

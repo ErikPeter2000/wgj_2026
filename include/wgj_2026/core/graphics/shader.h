@@ -6,9 +6,9 @@
 #include <string_view>
 #include <vector>
 
-#include "proc_world/core/utils/result.h"
+#include "wgj_2026/core/utils/result.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @class Shader
 /// @brief Represents an OpenGL shader program.
@@ -119,4 +119,4 @@ private:
   std::string name;   ///< Name of the shader program, for reference.
 };
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

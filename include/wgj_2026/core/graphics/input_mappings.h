@@ -6,9 +6,9 @@
 #include <GLFW/glfw3.h>
 #endif
 
-#include "proc_world/core/input/enums.h"
+#include "wgj_2026/core/input/enums.h"
 
-namespace proc_world::graphics {
+namespace wgj_2026::graphics {
 
 /// @brief Maps GLFW key codes to internal input::KEY enum values.
 /// @param glfwKey The GLFW key code.
@@ -164,4 +164,4 @@ inline int mouseButtonToGlfw(input::MOUSE_BUTTON button) {
   // clang-format on
 }
 
-} // namespace proc_world::graphics
+} // namespace wgj_2026::graphics

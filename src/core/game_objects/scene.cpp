@@ -1,12 +1,12 @@
-#include "proc_world/core/game_objects/scene.h"
+#include "wgj_2026/core/game_objects/scene.h"
 
-#include "proc_world/core/game_objects/camera.h"
-#include "proc_world/core/game_objects/component.h"
-#include "proc_world/core/game_objects/game_object.h"
-#include "proc_world/core/game_objects/light.h"
+#include "wgj_2026/core/game_objects/camera.h"
+#include "wgj_2026/core/game_objects/component.h"
+#include "wgj_2026/core/game_objects/game_object.h"
+#include "wgj_2026/core/game_objects/light.h"
 
-using namespace proc_world;
-using namespace proc_world::game_objects;
+using namespace wgj_2026;
+using namespace wgj_2026::game_objects;
 
 utils::Result<GameObject *> Scene::getGameObject(size_t index) {
   if (index >= gameObjects.size()) {

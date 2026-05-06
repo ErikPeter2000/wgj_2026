@@ -1,9 +1,9 @@
-#include "proc_world/core/graphics/graphics.h"
+#include "wgj_2026/core/graphics/graphics.h"
 
-#include "proc_world/core/graphics/input_mappings.h"
+#include "wgj_2026/core/graphics/input_mappings.h"
 
-using namespace proc_world;
-using namespace proc_world::graphics;
+using namespace wgj_2026;
+using namespace wgj_2026::graphics;
 
 Graphics::~Graphics() {
   // Destroy GLFW window and terminate GLFW
