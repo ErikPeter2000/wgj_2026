@@ -26,6 +26,14 @@ Rendering is done using OpenGL, physics is handled by the Bullet Physics Library
 └── CMakeLists.txt      # CMake configuration
 ```
 
+## Screenshot
+
+<p align="center">
+  <picture>
+    <img src="./.github/media/screenshot.png" width="800" />
+  </picture>
+</p>
+
 ## Game Controls
  - WASD to move.
  - Mouse to look.
@@ -60,3 +68,14 @@ make
 - [Poly Haven](https://polyhaven.com/textures): Textures in this game are sourced from Texture Haven, who provide graphics assets under the CC0 license.
 
 All 3D models were created by the developer using Blender. Any assets may be used without credit.
+
+## Licensing
+
+The project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+This project includes source code from third-party libraries. Their respective
+licence texts are provided in the [`LICENSES/`](LICENSES/) directory.
+
+The licences for these libraries apply to their respective source code and do
+not alter the licence of the project's own source code.
+
