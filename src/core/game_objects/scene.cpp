@@ -23,6 +23,7 @@ utils::Result<const GameObject *> Scene::getGameObjectConst(size_t index) const 
 }
 
 GameObject *Scene::getGameObjectByName(std::string_view name) {
+  // Return the first GameObject with the given name
   for (auto &gameObject : gameObjects) {
     if (gameObject->name == name) {
       return gameObject.get();
@@ -41,7 +42,7 @@ const GameObject *Scene::getGameObjectByNameConst(std::string_view name) const {
 }
 
 utils::Result<size_t> Scene::addGameObject(GameObject &&gameObject) {
-  return processNewGameObject(std::move(gameObject));
+  return prepareNewGameObjectForScene(std::move(gameObject));
 }
 
 utils::Result<void> Scene::setActiveCamera(size_t cameraIndex) {
@@ -66,9 +67,10 @@ utils::Result<GameObject *> Scene::getActiveCamera() {
   return getGameObject(activeCameraIndex.value());
 }
 
-utils::Result<size_t> Scene::processNewGameObject(GameObject &&gameObject) {
+utils::Result<size_t> Scene::prepareNewGameObjectForScene(GameObject &&gameObject) {
   size_t index = gameObjects.size();
 
+  // Register this as the active camera if this is the first camera to be added to the scene
   if (gameObject.getComponent<Camera>()) {
     cameras.push_back(index);
     if (!activeCameraIndex.has_value()) {
@@ -76,11 +78,15 @@ utils::Result<size_t> Scene::processNewGameObject(GameObject &&gameObject) {
     }
   }
 
+  // Register the light if this GameObject has a light component
   if (gameObject.getComponent<Light>()) {
     lights.push_back(index);
   }
 
+  // Add the GameObject to the scene
   gameObjects.push_back(std::make_unique<GameObject>(std::move(gameObject)));
+
+  // Lock the GameObject's components
   gameObjects[index]->syncComponents();
 
   return utils::Result<size_t>(index);

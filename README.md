@@ -21,10 +21,12 @@ Rendering is done using OpenGL, physics is handled by the Bullet Physics Library
 │   └── (libraries)/    # Third-party library headers
 ├── src/                # Implementation files
 │   ├── core/           # Engine core systems (physics, graphics, input)
-│   └── main.cpp        # Entry point
+│   └── main.cpp        # Entry point and demo game setup
 ├── build.sh            # Quick build script
 └── CMakeLists.txt      # CMake configuration
 ```
+Due to the rapid nature of the game jam, the code in `main.cpp` was left rather monolithic.
+Decomposing the code would be a priority.
 
 ## Screenshot
 

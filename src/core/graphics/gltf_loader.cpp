@@ -33,6 +33,8 @@ const char *LIT_TRIPLANAR_SHADER_NAME = "lit_triplanar";
 const int FLOATS_PER_VERTEX = 14;                   // POSITION 3 | UV 2 | NORMAL 3 | TANGENT 3 | BITANGENT 3
 const glm::vec3 ERROR_BASE_COLOR(1.0f, 0.0f, 1.0f); // Magenta for missing base color
 
+const float DEFAULT_LIGHT_RANGE = 10.0f;
+
 utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_view filePath, GameSystem &renderSystem) {
   tinygltf::TinyGLTF loader;
   tinygltf::Model model;
@@ -41,7 +43,7 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
 
   bool ret = loader.LoadBinaryFromFile(&model, &err, &warn, std::string(filePath));
   if (!warn.empty()) {
-    // Handle warnings (e.g., log them)
+    // TODO: report warnings.
   }
   if (!err.empty()) {
     return utils::Result<game_objects::Scene>("Failed to load glTF file: " + err);
@@ -89,17 +91,18 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
     }
   }
 
-  // Load game objects (nodes)
+  // Load game objects
   for (size_t i = 0; i < model.nodes.size(); ++i) {
     const tinygltf::Node &node = model.nodes[i];
 
     game_objects::GameObject gameObject(node.name);
 
-    // --- Transform ---
+    // Parse the GameObject transform
     if (!node.matrix.empty()) {
-      // 4x4 column-major
+      // Transform is stored as a matrix
       gameObject.transform = game_objects::Transform::fromMatrix(node.matrix);
     } else {
+      // Transform is stored as separate translation, rotation, and scale components
       if (!node.translation.empty())
         gameObject.transform.position = glm::vec3(
             node.translation[0],
@@ -120,8 +123,9 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
             node.scale[2]);
     }
 
-    // Mesh component
+    // Parse mesh component
     if (node.mesh >= 0) {
+      // Check the node has mesh primatives and a material
       if (model.meshes[node.mesh].primitives.empty()) {
         return utils::Result<game_objects::Scene>(std::format("Mesh at index {} has no primitives.", node.mesh));
       }
@@ -142,7 +146,7 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
       PROPAGATE_ERROR(addComponentResult);
     }
 
-    // Light component
+    // Parse light component
     if (node.light >= 0) {
       if (static_cast<size_t>(node.light) < model.lights.size()) {
         const tinygltf::Light &gltfLight = model.lights[node.light];
@@ -155,7 +159,7 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
         float intensity = static_cast<float>(gltfLight.intensity);
         float range = static_cast<float>(gltfLight.range);
         if (range <= 0.0f) {
-          range = 10.0f; // Default range
+          range = DEFAULT_LIGHT_RANGE;
         }
 
         if (gltfLight.type == "point") {
@@ -170,7 +174,7 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
       }
     }
 
-    // Physics component
+    // Parse physics component
     bool hasPhysics = node.extras.Has("physics");
     if (hasPhysics && renderSystem.physicsWorld) {
       const tinygltf::Value &physicsValue = node.extras.Get("physics");
@@ -180,6 +184,8 @@ utils::Result<game_objects::Scene> GltfLoader::loadFromGltfBinary(std::string_vi
         auto isStatic = node.extras.Has("physics_static") && node.extras.Get("physics_static").Get<bool>();
 
         std::string colliderType = colliderValue.Get<std::string>();
+
+        // Create the physics object based on a lambda
         utils::Result<physics::PhysicsObject> physicsObjectResult = [&] {
           if (colliderType == "box") {
             auto dimensions = node.extras.Get("physics_box_dim");

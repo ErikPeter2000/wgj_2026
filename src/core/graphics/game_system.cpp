@@ -119,7 +119,7 @@ utils::Result<void> GameSystem::init(uint32_t width,
   // Set framebuffer resize callback
   PROPAGATE_ERROR(registerFramebufferResizeHandler(graphics, this, framebufferSizeCallback));
 
-  // Initialize physics world
+  // Initialize physics engine
   if (physics) {
     physicsWorld = std::make_unique<physics::PhysicsWorld>();
   }
@@ -150,7 +150,7 @@ utils::Result<void> GameSystem::framePass(game_objects::Scene &scene) {
   lastTime = currentTime;
   elapsedTime = currentTime;
 
-  // Poll events
+  // Poll window events
   PROPAGATE_ERROR(graphics.pollEvents());
 
   // Handle resize if pending
@@ -175,7 +175,7 @@ utils::Result<void> GameSystem::framePass(game_objects::Scene &scene) {
     resizeRequest.pending = false;
   }
 
-  // Process input
+  // Process user input
   if (inputHandler) {
     input::InputResponse inputResponse;
     PROPAGATE_ERROR(graphics.processInput(inputResponse));
@@ -200,12 +200,12 @@ utils::Result<void> GameSystem::framePass(game_objects::Scene &scene) {
     PROPAGATE_ERROR(drawGameObject(*gameObject, *cameraGameObject, scene));
   }
 
+  // Render post-processing
   if (postProcessor.enabled) {
-    // Render post-processing
     PROPAGATE_ERROR(drawPostProcess(postProcessor));
   }
 
-  // Swap buffers
+  // Swap render buffers
   PROPAGATE_ERROR(graphics.swapBuffers());
 
   return utils::Result<void>();

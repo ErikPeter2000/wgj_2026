@@ -22,8 +22,11 @@ utils::Result<GameObject> GameObjectFactory::createMeshGameObject(
     glm::vec3 position,
     utils::Handle<graphics::Mesh> meshHandle,
     utils::Handle<graphics::Material> materialHandle) {
+
   GameObject gameObject(name);
   gameObject.transform.position = position;
+
+  // Add a MeshRenderer component
   PROPAGATE_ERROR(gameObject.addComponent<MeshRenderer>(meshHandle, materialHandle));
 
   return gameObject;
@@ -37,8 +40,10 @@ utils::Result<GameObject> GameObjectFactory::createCameraGameObject(
     float aspectRatio,
     float nearPlane,
     float farPlane) {
+
   GameObject gameObject(name);
   gameObject.transform.position = position;
+
   // Calculate rotation from forward vector
   glm::vec3 normalizedForward = glm::normalize(forward);
   glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -48,6 +53,8 @@ utils::Result<GameObject> GameObjectFactory::createCameraGameObject(
   glm::mat3 rotationMatrix(right, cameraUp, -normalizedForward);
 
   gameObject.transform.rotation = glm::quat_cast(rotationMatrix);
+
+  // Add a Camera component
   PROPAGATE_ERROR(gameObject.addComponent<Camera>(fov, aspectRatio, nearPlane, farPlane));
 
   return gameObject;
@@ -58,8 +65,12 @@ utils::Result<GameObject> GameObjectFactory::createLightGameObject(
     glm::vec3 position,
     glm::vec3 color,
     float intensity) {
+
+  // Create the GameObject
   GameObject gameObject(name);
   gameObject.transform.position = position;
+
+  // Add a Light component
   PROPAGATE_ERROR(gameObject.addComponent<Light>(Light::Type::Point, color, intensity));
 
   return gameObject;

@@ -3,11 +3,11 @@
 #include "wgj_2026/core/game_objects/component.h"
 #include "wgj_2026/core/game_objects/transform.h"
 #include "wgj_2026/core/utils/result.h"
+#include <concepts>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <memory>
-#include <vector>
 
 namespace wgj_2026::game_objects {
 

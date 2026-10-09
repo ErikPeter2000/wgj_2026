@@ -62,8 +62,6 @@ utils::Result<void> PhysicsWorld::update(float dt) {
       }
     }
 
-    // Use fixed timestep with sub-stepping for stable simulation
-    // maxSubSteps=10, fixedTimeStep=1/60 ensures stability even with variable framerates
     world->stepSimulation(dt, 10, 1.0f / 60.0f);
   }
   return utils::Result<void>();

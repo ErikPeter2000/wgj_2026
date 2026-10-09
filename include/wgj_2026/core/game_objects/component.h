@@ -27,24 +27,4 @@ protected:
   GameObject *owner = nullptr; ///< Pointer to the owning GameObject.
 };
 
-// class GenericComponent : public Component {
-// public:
-//   using ComponentCallback = std::function<void(graphics::RenderSystem &)>;
-//
-//   ComponentCallback callback; ///< Callback function for custom rendering logic.
-//
-//   /// @brief Constructs a GenericComponent with the given render callback.
-//   /// @param renderCallback Callback function for custom rendering logic.
-//   GenericComponent(GameObject *owner, ComponentCallback renderCallback)
-//       : Component(owner), callback(std::move(renderCallback)) {}
-//
-//   /// @brief Executes the callback for this component.
-//   /// @param renderSystem The render system to pass to the callback.
-//   void execute(graphics::RenderSystem &renderSystem) {
-//     if (callback) {
-//       callback(renderSystem);
-//     }
-//   }
-// };
-
 } // namespace wgj_2026::game_objects

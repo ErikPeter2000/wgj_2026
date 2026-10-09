@@ -91,7 +91,7 @@ private:
   /// The gameObject's components are locked to prevent further modification.
   /// @param gameObject The game object to process.
   /// @return Result containing the handle of the processed game object or an error message.
-  utils::Result<size_t> processNewGameObject(GameObject &&gameObject);
+  utils::Result<size_t> prepareNewGameObjectForScene(GameObject &&gameObject);
 };
 
 } // namespace wgj_2026::game_objects
